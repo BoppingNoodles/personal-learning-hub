@@ -732,11 +732,16 @@ input[type='checkbox'] {
   padding: 15px 12px;
   border-bottom: 1px solid var(--grid);
   background: transparent;
+  cursor: pointer;
   transition: background 120ms ease;
 }
 
 .schedule-row:hover {
   background: var(--surface);
+}
+
+.schedule-row:hover .schedule-title-btn {
+  color: var(--accent);
 }
 
 .schedule-dates {
@@ -746,12 +751,24 @@ input[type='checkbox'] {
   white-space: nowrap;
 }
 
-.schedule-title {
+.schedule-title-btn {
   font-family: var(--font-serif);
   font-size: 1.12rem;
   font-weight: 600;
   color: var(--ink);
   margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.schedule-title-btn:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .schedule-refs {

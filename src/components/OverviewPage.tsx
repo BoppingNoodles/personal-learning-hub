@@ -103,7 +103,11 @@ export const OverviewPage: React.FC<Props> = ({
             const mast = getModuleMastery(progress, m);
             const isNext = !m.optional && rec.id === m.id && !mast.isMastered;
             return (
-              <div key={m.id} className="schedule-row">
+              <div
+                key={m.id}
+                className="schedule-row"
+                onClick={() => onOpenModule(m.id, 'lecture')}
+              >
                 <div className="schedule-dates">
                   {m.optional ? (
                     <span className="tag">Bonus</span>
@@ -115,9 +119,16 @@ export const OverviewPage: React.FC<Props> = ({
                 </div>
 
                 <div>
-                  <h3 className="schedule-title">
+                  <button
+                    type="button"
+                    className="schedule-title-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenModule(m.id, 'lecture');
+                    }}
+                  >
                     {m.number}. {m.title}
-                  </h3>
+                  </button>
                   <div className="schedule-refs">
                     {m.stat110Ref} paired with {m.pitmanRef}
                   </div>
@@ -138,7 +149,7 @@ export const OverviewPage: React.FC<Props> = ({
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: 6 }}>
+                <div style={{ display: 'flex', gap: 6 }} onClick={(e) => e.stopPropagation()}>
                   <button className="btn btn-sm" onClick={() => onOpenModule(m.id, 'lecture')}>
                     Lecture
                   </button>
