@@ -388,7 +388,10 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, resetKe
               </div>
               <div style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <div>Visible: {gradeReport.visible.match ? 'Passed' : gradeReport.visible.reason}</div>
-                <div>Hidden: {gradeReport.hidden.match ? 'Passed' : gradeReport.hidden.reason}</div>
+                <div>
+                  Hidden: {gradeReport.hiddenPassed}/{gradeReport.hiddenTotal} passed
+                  {!gradeReport.hidden.match && gradeReport.hidden.reason ? ` — ${gradeReport.hidden.reason}` : ''}
+                </div>
               </div>
               {gradeReport.visible.table && !gradeReport.visible.match && (
                 <div style={{ marginTop: 8 }}>

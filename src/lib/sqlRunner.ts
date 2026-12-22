@@ -142,10 +142,20 @@ export function compareResultTables(
   return { match: true };
 }
 
+export interface SqlHiddenCaseResult {
+  label: string;
+  match: boolean;
+  reason?: string;
+  error?: string;
+}
+
 export interface SqlGradeReport {
   passed: boolean;
   visible: { ok: boolean; table: QueryResultTable | null; expected: QueryResultTable | null; error?: string; match: boolean; reason?: string };
   hidden: { match: boolean; reason?: string; error?: string };
+  hiddenCases: SqlHiddenCaseResult[];
+  hiddenPassed: number;
+  hiddenTotal: number;
 }
 
 export function gradeSqlProblem(
@@ -153,6 +163,14 @@ export function gradeSqlProblem(
   problem: SqlProblem,
   studentSql: string
 ): SqlGradeReport {
+  const hiddenSeeds: { label: string; seedSql: string }[] = [
+    { label: 'Hidden case 1', seedSql: problem.hiddenSeedSql },
+    ...(problem.extraHiddenSeeds ?? []).map((s, i) => ({
+      label: s.label || `Hidden case ${i + 2}`,
+      seedSql: s.seedSql,
+    })),
+  ];
+
   const visActual = execQueryOnSeed(SQL, problem.schemaSql, problem.seedSql, studentSql);
   const visExpected = execQueryOnSeed(SQL, problem.schemaSql, problem.seedSql, problem.solutionSql);
 
@@ -160,7 +178,10 @@ export function gradeSqlProblem(
     return {
       passed: false,
       visible: { ok: false, table: null, expected: visExpected.table, error: visActual.error, match: false, reason: visActual.error },
-      hidden: { match: false, reason: 'Skipped hidden test due to SQL error.' },
+      hidden: { match: false, reason: 'Skipped hidden tests due to SQL error.' },
+      hiddenCases: hiddenSeeds.map((s) => ({ label: s.label, match: false, reason: 'Skipped due to SQL error.' })),
+      hiddenPassed: 0,
+      hiddenTotal: hiddenSeeds.length,
     };
   }
   if (!visExpected.ok || !visExpected.table) {
@@ -168,23 +189,36 @@ export function gradeSqlProblem(
       passed: false,
       visible: { ok: false, table: visActual.table, expected: null, error: 'Reference solution failed.', match: false },
       hidden: { match: false, reason: 'Reference solution failed.' },
+      hiddenCases: hiddenSeeds.map((s) => ({ label: s.label, match: false, reason: 'Reference solution failed.' })),
+      hiddenPassed: 0,
+      hiddenTotal: hiddenSeeds.length,
     };
   }
 
   const visCmp = compareResultTables(visActual.table, visExpected.table, problem.orderSensitive);
 
-  const hidActual = execQueryOnSeed(SQL, problem.schemaSql, problem.hiddenSeedSql, studentSql);
-  const hidExpected = execQueryOnSeed(SQL, problem.schemaSql, problem.hiddenSeedSql, problem.solutionSql);
+  const hiddenCases: SqlHiddenCaseResult[] = hiddenSeeds.map((seed) => {
+    const hidActual = execQueryOnSeed(SQL, problem.schemaSql, seed.seedSql, studentSql);
+    const hidExpected = execQueryOnSeed(SQL, problem.schemaSql, seed.seedSql, problem.solutionSql);
+    if (!hidActual.ok || !hidActual.table || !hidExpected.table) {
+      return { label: seed.label, match: false, error: hidActual.error, reason: hidActual.error ?? 'Hidden test failed.' };
+    }
+    const cmp = compareResultTables(hidActual.table, hidExpected.table, problem.orderSensitive);
+    return { label: seed.label, match: cmp.match, reason: cmp.reason };
+  });
 
-  let hidCmp: { match: boolean; reason?: string; error?: string };
-  if (!hidActual.ok || !hidActual.table || !hidExpected.table) {
-    hidCmp = { match: false, error: hidActual.error, reason: hidActual.error ?? 'Hidden test failed.' };
-  } else {
-    hidCmp = compareResultTables(hidActual.table, hidExpected.table, problem.orderSensitive);
-  }
+  const hiddenPassed = hiddenCases.filter((c) => c.match).length;
+  const firstFailedHidden = hiddenCases.find((c) => !c.match);
+  const hidCmp = firstFailedHidden
+    ? {
+        match: false,
+        reason: `${firstFailedHidden.label}: ${firstFailedHidden.reason ?? 'Mismatch.'}`,
+        error: firstFailedHidden.error,
+      }
+    : { match: true };
 
   return {
-    passed: visCmp.match && hidCmp.match,
+    passed: visCmp.match && hiddenPassed === hiddenCases.length,
     visible: {
       ok: true,
       table: visActual.table,
@@ -193,5 +227,8 @@ export function gradeSqlProblem(
       reason: visCmp.reason,
     },
     hidden: hidCmp,
+    hiddenCases,
+    hiddenPassed,
+    hiddenTotal: hiddenCases.length,
   };
 }

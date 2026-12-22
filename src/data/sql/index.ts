@@ -4,11 +4,12 @@ import { SQL_EASY_EXTRA } from './easyExtra';
 import { SQL_MED_HARD_PROBLEMS } from './medHard';
 import { SQL_MEDIUM_EXTRA } from './mediumExtra';
 import { SQL_HARD_EXTRA } from './hardExtra';
+import { SQL_EXTRA_HIDDEN_TESTS } from './extraTests';
 
 const existingMedium = SQL_MED_HARD_PROBLEMS.filter((p) => p.difficulty === 'Medium');
 const existingHard = SQL_MED_HARD_PROBLEMS.filter((p) => p.difficulty === 'Hard');
 
-export const SQL_PROBLEMS: SqlProblem[] = [
+const RAW_SQL_PROBLEMS: SqlProblem[] = [
   ...SQL_EASY_PROBLEMS,
   ...SQL_EASY_EXTRA,
   ...existingMedium,
@@ -16,3 +17,8 @@ export const SQL_PROBLEMS: SqlProblem[] = [
   ...existingHard,
   ...SQL_HARD_EXTRA,
 ];
+
+export const SQL_PROBLEMS: SqlProblem[] = RAW_SQL_PROBLEMS.map((p) => ({
+  ...p,
+  extraHiddenSeeds: SQL_EXTRA_HIDDEN_TESTS[p.id] ?? p.extraHiddenSeeds ?? [],
+}));

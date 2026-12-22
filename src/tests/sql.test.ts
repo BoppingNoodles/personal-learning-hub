@@ -20,8 +20,10 @@ describe('SQL Interview Studio (real sql.js WASM execution)', () => {
 
     for (const p of SQL_PROBLEMS) {
       const report = gradeSqlProblem(SQL, p, p.solutionSql);
+      expect(report.hiddenTotal, `${p.id} should have 3 hidden DBs`).toBe(3);
       expect(report.visible.ok, `${p.id} visible failed: ${report.visible.error}`).toBe(true);
       expect(report.visible.match, `${p.id} visible mismatch: ${report.visible.reason}`).toBe(true);
+      expect(report.hiddenPassed, `${p.id} hidden mismatch: ${report.hidden.reason}`).toBe(report.hiddenTotal);
       expect(report.hidden.match, `${p.id} hidden mismatch: ${report.hidden.reason}`).toBe(true);
       expect(report.passed, `${p.id} failed overall`).toBe(true);
 
@@ -44,7 +46,7 @@ describe('Python, Case Studies, Roadmap & Hub State integrity', () => {
     expect(PYTHON_PROBLEMS.length).toBe(50);
     expect(new Set(PYTHON_PROBLEMS.map((p) => p.id)).size).toBe(50);
     for (const p of PYTHON_PROBLEMS) {
-      expect(p.tests.length).toBeGreaterThanOrEqual(1);
+      expect(p.tests.length, `${p.id} should have at least 2 tests`).toBeGreaterThanOrEqual(2);
     }
 
     expect(CASE_STUDIES.length).toBe(20);

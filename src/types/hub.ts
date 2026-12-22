@@ -18,6 +18,7 @@ export interface SqlProblem {
   schemaSql: string;
   seedSql: string;
   hiddenSeedSql: string;
+  extraHiddenSeeds?: { label: string; seedSql: string }[];
   tables: SqlTableSchema[];
   orderSensitive: boolean;
   starterSql: string;
