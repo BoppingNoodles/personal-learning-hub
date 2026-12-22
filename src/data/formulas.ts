@@ -27,7 +27,7 @@ export const MODULE_FORMULAS: Record<string, FormulaItem[]> = {
     { label: 'Series vs parallel', tex: 'P(\\text{all}) = \\prod p_i, \\quad P(\\text{any}) = 1 - \\prod (1-p_i)' },
   ],
   'ch3-discrete': [
-    { label: 'CDF jump formulas', tex: 'P(X=k)=F(k)-F(k-1),\\ P(X \\ge k)=1-F(k-1)' },
+    { label: 'CDF point & tail', tex: 'P(X=k)=F(k)-F(k-1)', note: 'Tail: $P(X \\ge k) = 1 - F(k-1)$' },
     { label: 'CDF interval', tex: 'P(a < X \\le b) = F(b) - F(a)' },
     { label: 'Binomial(n, p)', tex: 'P(X=k) = \\binom{n}{k}p^k(1-p)^{n-k}', note: 'With replacement (independent trials)' },
     { label: 'Hypergeometric(w, b, n)', tex: 'P(X=k) = \\frac{\\binom{w}{k}\\binom{b}{n-k}}{\\binom{w+b}{n}}', note: 'Without replacement' },
