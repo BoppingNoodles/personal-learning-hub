@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Menu } from 'lucide-react';
+import { Menu, Moon, Sun } from 'lucide-react';
 import type { ProgressState } from './types';
 import { MODULES, getModuleById } from './data/modules';
 import { loadProgress, saveProgress } from './lib/mastery';
@@ -9,10 +9,34 @@ import { ModuleView } from './components/ModuleView';
 import { ExamRunner } from './components/ExamRunner';
 import { ReferencePage } from './components/ReferencePage';
 
+const THEME_KEY = 'stat134_prep_theme_v1';
+
+function readInitialTheme(): 'dark' | 'light' {
+  try {
+    return window.localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
 export const App: React.FC = () => {
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => readInitialTheme());
   const [route, setRoute] = useState<ActiveRoute>({ view: 'overview' });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      window.localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const updateProgress = useCallback((next: ProgressState) => {
     setProgress(next);
@@ -34,14 +58,25 @@ export const App: React.FC = () => {
     <div className="app-shell">
       <div className="mobile-topbar">
         <span className="mobile-brand">Stat 134 Prep</span>
-        <button className="btn btn-sm" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu">
-          <Menu size={18} /> Menu
-        </button>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+          <button className="btn btn-sm" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu">
+            <Menu size={18} /> Menu
+          </button>
+        </div>
       </div>
 
       <Sidebar
         route={route}
         progress={progress}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         open={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         onNavigate={setRoute}

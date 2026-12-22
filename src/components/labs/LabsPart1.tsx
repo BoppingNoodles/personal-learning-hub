@@ -133,9 +133,9 @@ export const CountingLab: React.FC = () => {
           )}
           <path d={linePath} fill="none" stroke="var(--accent)" strokeWidth="2.5" />
           <line x1={xPos(n)} y1={pad.t} x2={xPos(n)} y2={H - pad.b} stroke="var(--ink)" strokeDasharray="2,3" opacity="0.5" />
-          <circle cx={xPos(n)} cy={yPos(exact)} r="5.5" fill="var(--accent)" stroke="#fff" strokeWidth="2" />
+          <circle cx={xPos(n)} cy={yPos(exact)} r="5.5" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" />
           {emp !== null && (
-            <circle cx={xPos(n)} cy={yPos(emp)} r="5.5" fill="var(--gold)" stroke="#fff" strokeWidth="2" />
+            <circle cx={xPos(n)} cy={yPos(emp)} r="5.5" fill="var(--gold)" stroke="var(--surface)" strokeWidth="2" />
           )}
           <text x={(pad.l + W - pad.r) / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">Group size n</text>
           <text x={pad.l} y={H - 18} fontSize="11" fill="var(--ink-muted)" fontFamily="var(--font-mono)">{curvePts.startX}</text>
@@ -212,10 +212,10 @@ export const BayesLab: React.FC = () => {
           <line x1={xSplit} y1={0} x2={xSplit} y2={S} stroke="var(--ink)" strokeWidth="1" />
           <text x={xSplit / 2} y={-8} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--accent)">D</text>
           <text x={(xSplit + S) / 2} y={-8} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink-muted)">Dᶜ</text>
-          <text x={xSplit / 2} y={Math.max(14, yLeft / 2 + 4)} textAnchor="middle" fontSize="11" fontWeight="600" fill="#fff">
+          <text x={xSplit / 2} y={Math.max(14, yLeft / 2 + 4)} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--paper)">
             {xSplit >= 44 && yLeft >= 24 ? 'True +' : ''}
           </text>
-          <text x={xSplit + (S - xSplit) / 2} y={Math.max(14, yRight / 2 + 4)} textAnchor="middle" fontSize="11" fontWeight="600" fill="#fff">
+          <text x={xSplit + (S - xSplit) / 2} y={Math.max(14, yRight / 2 + 4)} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--on-gold)">
             {yRight > 20 ? 'False +' : ''}
           </text>
           <text x={xSplit + (S - xSplit) / 2} y={yRight + (S - yRight) / 2 + 4} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">True −</text>
@@ -437,7 +437,7 @@ export const PoissonApproxLab: React.FC = () => {
             return (
               <g key={row.k}>
                 <rect x={cx - slotW * 0.34} y={H - pad.b - hB} width={slotW * 0.68} height={Math.max(0, hB)} fill="var(--accent)" opacity="0.72" rx="2" />
-                <circle cx={cx} cy={H - pad.b - (row.pois / maxY) * (H - pad.t - pad.b)} r="4" fill="var(--gold)" stroke="#fff" strokeWidth="1.2" />
+                <circle cx={cx} cy={H - pad.b - (row.pois / maxY) * (H - pad.t - pad.b)} r="4" fill="var(--gold)" stroke="var(--surface)" strokeWidth="1.2" />
                 {(data.rows.length <= 16 || row.k % 2 === 0) && (
                   <text x={cx} y={H - 10} textAnchor="middle" fontSize="10.5" fill="var(--ink-muted)" fontFamily="var(--font-mono)">{row.k}</text>
                 )}

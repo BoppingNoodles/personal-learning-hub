@@ -94,7 +94,7 @@ export const MgfLab: React.FC = () => {
           <line x1={xP(0)} y1={pad.t} x2={xP(0)} y2={H - pad.b} stroke="var(--ink-muted)" strokeDasharray="3,3" />
           <path d={path} fill="none" stroke="var(--accent)" strokeWidth="2.5" />
           <line x1={xP(tL)} y1={yP(1 + info.mean * tL)} x2={xP(tR)} y2={yP(1 + info.mean * tR)} stroke="var(--gold)" strokeWidth="2" strokeDasharray="5,4" />
-          <circle cx={xP(0)} cy={yP(1)} r="5" fill="var(--gold)" stroke="#fff" strokeWidth="1.5" />
+          <circle cx={xP(0)} cy={yP(1)} r="5" fill="var(--gold)" stroke="var(--surface)" strokeWidth="1.5" />
           <text x={xP(0) + 8} y={yP(1) - 6} fontSize="11" fill="var(--ink)" fontFamily="var(--font-mono)">(0, 1)</text>
           <text x={(pad.l + W - pad.r) / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">t</text>
         </svg>
@@ -165,7 +165,7 @@ export const JointBvnLab: React.FC = () => {
             );
           })}
           <line x1={xP(-3.2)} y1={yP(-3.2 * rho)} x2={xP(3.2)} y2={yP(3.2 * rho)} stroke="var(--gold)" strokeWidth="2.2" />
-          <circle cx={xP(x0)} cy={yP(condMean)} r="5.5" fill="var(--ink)" stroke="#fff" strokeWidth="1.5" />
+          <circle cx={xP(x0)} cy={yP(condMean)} r="5.5" fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.5" />
           <text x={W - pad.r - 4} y={yP(0) - 6} textAnchor="end" fontSize="11" fill="var(--ink-muted)">X</text>
           <text x={xP(0) + 6} y={pad.t + 10} fontSize="11" fill="var(--ink-muted)">Y</text>
         </svg>
@@ -297,10 +297,10 @@ export const EveLawLab: React.FC = () => {
           Total variance Var(Y) = E[Var(Y | X)] + Var(E[Y | X]) = {fmt(totalVar, 2)}
         </div>
         <div style={{ display: 'flex', height: 42, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--grid-strong)' }}>
-          <div style={{ width: `${evPct}%`, background: 'var(--accent)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 600, transition: 'width 180ms ease' }}>
+          <div style={{ width: `${evPct}%`, background: 'var(--accent-solid)', color: 'var(--on-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 600, transition: 'width 180ms ease' }}>
             {evPct > 16 ? `${evPct.toFixed(0)}% within` : ''}
           </div>
-          <div style={{ width: `${vePct}%`, background: 'var(--gold)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 600, transition: 'width 180ms ease' }}>
+          <div style={{ width: `${vePct}%`, background: 'var(--gold)', color: 'var(--on-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 600, transition: 'width 180ms ease' }}>
             {vePct > 16 ? `${vePct.toFixed(0)}% between` : ''}
           </div>
         </div>
@@ -444,7 +444,7 @@ export const CltAndPoissonLab: React.FC = () => {
           })}
           {events.map((ev, idx) => {
             const x = 30 + (ev.t / 10) * (W - 60);
-            return <circle key={idx} cx={x} cy={ev.kept ? 36 : 52} r="5" fill={ev.kept ? 'var(--gold)' : 'var(--accent)'} stroke="#fff" strokeWidth="1.2" />;
+            return <circle key={idx} cx={x} cy={ev.kept ? 36 : 52} r="5" fill={ev.kept ? 'var(--gold)' : 'var(--accent)'} stroke="var(--surface)" strokeWidth="1.2" />;
           })}
         </svg>
       </div>
@@ -506,7 +506,7 @@ export const MarkovLab: React.FC = () => {
         </div>
       </div>
       <div className="lab-canvas-wrap" style={{ display: 'flex', justifyContent: 'center', gap: 48, padding: 24, alignItems: 'center' }}>
-        <div style={{ width: 76, height: 76, borderRadius: '50%', border: '2px solid var(--accent)', background: walk.cur === 1 ? 'var(--accent)' : 'var(--surface)', color: walk.cur === 1 ? '#fff' : 'var(--ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
+        <div style={{ width: 76, height: 76, borderRadius: '50%', border: '2px solid var(--accent)', background: walk.cur === 1 ? 'var(--accent-solid)' : 'var(--surface)', color: walk.cur === 1 ? 'var(--on-accent)' : 'var(--ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
           <span>State 1</span>
           <span style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)' }}>stay {(1 - a).toFixed(2)}</span>
         </div>
@@ -514,7 +514,7 @@ export const MarkovLab: React.FC = () => {
           <div>1 → 2 : {a.toFixed(2)}</div>
           <div style={{ marginTop: 8 }}>2 → 1 : {b.toFixed(2)}</div>
         </div>
-        <div style={{ width: 76, height: 76, borderRadius: '50%', border: '2px solid var(--gold)', background: walk.cur === 2 ? 'var(--gold)' : 'var(--surface)', color: walk.cur === 2 ? '#fff' : 'var(--ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
+        <div style={{ width: 76, height: 76, borderRadius: '50%', border: '2px solid var(--gold)', background: walk.cur === 2 ? 'var(--gold)' : 'var(--surface)', color: walk.cur === 2 ? 'var(--on-gold)' : 'var(--ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
           <span>State 2</span>
           <span style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)' }}>stay {(1 - b).toFixed(2)}</span>
         </div>

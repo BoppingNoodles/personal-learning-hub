@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { BookMarked, CheckCircle2, ClipboardCheck, Download, Home, RotateCcw, Upload } from 'lucide-react';
+import { BookMarked, CheckCircle2, ClipboardCheck, Download, Home, Moon, RotateCcw, Sun, Upload } from 'lucide-react';
 import type { ProgressState } from '../types';
 import { MODULES } from '../data/modules';
 import {
@@ -18,6 +18,8 @@ export type ActiveRoute =
 interface Props {
   route: ActiveRoute;
   progress: ProgressState;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
   open: boolean;
   onClose: () => void;
   onNavigate: (r: ActiveRoute) => void;
@@ -27,6 +29,8 @@ interface Props {
 export const Sidebar: React.FC<Props> = ({
   route,
   progress,
+  theme,
+  onToggleTheme,
   open,
   onClose,
   onNavigate,
@@ -148,6 +152,14 @@ export const Sidebar: React.FC<Props> = ({
         </nav>
 
         <div className="sidebar-foot" style={{ flexWrap: 'wrap' }}>
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={onToggleTheme}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+            {theme === 'dark' ? 'Light' : 'Dark'}
+          </button>
           <button className="btn btn-ghost btn-sm" onClick={exportJson} title="Export progress JSON">
             <Download size={14} /> Backup
           </button>

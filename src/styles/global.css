@@ -287,15 +287,20 @@ a:hover {
   cursor: not-allowed;
 }
 
+input[type='range'],
+input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: var(--on-accent);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--accent-solid-hover);
+  border-color: var(--accent-solid-hover);
 }
 
 .btn-sm {
@@ -419,7 +424,7 @@ a:hover {
 
 .callout-example {
   background: var(--accent-soft);
-  border-color: #c2d7f2;
+  border-color: var(--accent-border);
 }
 
 .callout-example .callout-title {
@@ -469,8 +474,8 @@ a:hover {
 .lab-plate {
   background-color: var(--surface);
   background-image:
-    linear-gradient(to right, rgba(221, 229, 238, 0.48) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(221, 229, 238, 0.48) 1px, transparent 1px);
+    linear-gradient(to right, var(--lab-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lab-grid-line) 1px, transparent 1px);
   background-size: 24px 24px;
   border: 1px solid var(--grid-strong);
   border-radius: var(--r-lg);
@@ -507,7 +512,7 @@ a:hover {
   flex-wrap: wrap;
   gap: 16px 22px;
   padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--lab-ctrl-bg);
   border: 1px solid var(--grid);
   border-radius: var(--r-md);
   margin-bottom: 16px;
@@ -537,7 +542,7 @@ a:hover {
 }
 
 .lab-canvas-wrap {
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--lab-inner-bg);
   border: 1px solid var(--grid);
   border-radius: var(--r-md);
   padding: 14px;
@@ -593,8 +598,8 @@ a:hover {
 }
 
 .seg-btn.active {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--accent-solid);
+  color: var(--on-accent);
 }
 
 /* Overview / Syllabus Grid */
@@ -685,7 +690,7 @@ a:hover {
 .tag-accent {
   background: var(--accent-soft);
   color: var(--accent);
-  border-color: #c2d7f2;
+  border-color: var(--accent-border);
 }
 
 /* Subskill Mastery Strips */
@@ -1006,9 +1011,9 @@ a:hover {
 }
 
 .exam-dot.current {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: var(--on-accent);
 }
 
 .exam-dot.graded-ok {
@@ -1068,7 +1073,7 @@ a:hover {
     z-index: 50;
     transform: translateX(-100%);
     transition: transform 200ms ease;
-    box-shadow: 0 8px 32px rgba(14, 31, 51, 0.16);
+    box-shadow: var(--drawer-shadow);
   }
 
   .sidebar.open {
@@ -1080,6 +1085,6 @@ a:hover {
     position: fixed;
     inset: 0;
     z-index: 40;
-    background: rgba(14, 31, 51, 0.32);
+    background: var(--backdrop);
   }
 }
