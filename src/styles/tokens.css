@@ -1,0 +1,51 @@
+:root {
+  /* Core palette: archival drafting paper, deep Prussian ink, blueprint cobalt, muted California gold */
+  --paper: #f7f9fc;
+  --surface: #ffffff;
+  --surface-tint: #eef3f8;
+  --grid: #dde5ee;
+  --grid-strong: #c2cedb;
+
+  --ink: #0e1f33;
+  --ink-soft: #31445a;
+  --ink-muted: #52657b;
+
+  --accent: #1a5fb4;
+  --accent-hover: #144d94;
+  --accent-soft: #e6effa;
+
+  --gold: #a96d08;
+  --gold-soft: #fbf4e4;
+  --gold-border: #e4cc97;
+
+  --ok: #147548;
+  --ok-soft: #e6f4ed;
+  --ok-border: #a8d8bf;
+
+  --err: #b32f2f;
+  --err-soft: #fcecec;
+  --err-border: #e9b6b6;
+
+  /* Typography */
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout */
+  --sidebar-w: 284px;
+  --reading-w: 72ch;
+  --plate-w: 920px;
+
+  /* Radii kept disciplined by hierarchy */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
