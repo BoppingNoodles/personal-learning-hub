@@ -10,6 +10,7 @@
   --border-strong: #3d3d3d;
 
   --text: #e6e6e6;
+  --text-strong: #ffffff;
   --text-muted: #a0a0a0;
 
   /* Single muted accent (primary action & current page only) */
@@ -62,6 +63,7 @@
   --border-strong: #c2c2c2;
 
   --text: #171717;
+  --text-strong: #000000;
   --text-muted: #5c5c5c;
 
   --accent: #8a6520;

@@ -119,7 +119,7 @@ a:hover {
 .sidebar-rail-btn {
   background: var(--bg);
   border: 1px solid var(--border-strong);
-  color: var(--text);
+  color: var(--text-strong);
   cursor: pointer;
   width: 28px;
   height: 28px;
@@ -127,6 +127,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   font-size: 16px;
+  font-weight: 700;
   line-height: 1;
   border-radius: var(--r-sm);
 }
@@ -148,7 +149,7 @@ a:hover {
 .sidebar-collapse-btn {
   background: var(--bg);
   border: 1px solid var(--border-strong);
-  color: var(--text);
+  color: var(--text-strong);
   cursor: pointer;
   width: 28px;
   height: 28px;
@@ -156,6 +157,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   font-size: 16px;
+  font-weight: 700;
   line-height: 1;
   border-radius: var(--r-sm);
   flex-shrink: 0;
