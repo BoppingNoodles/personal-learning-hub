@@ -1,6 +1,9 @@
 import type { PythonProblem } from '../../types/hub';
+import { PYTHON_CORE_EXTRA } from './pythonExtra';
+import { PANDAS_EXTRA } from './pandasExtra';
+import { STATS_EXTRA } from './statsExtra';
 
-export const PYTHON_PROBLEMS: PythonProblem[] = [
+const BASE_PYTHON_PROBLEMS: PythonProblem[] = [
   // ================= PURE PYTHON (5) =================
   {
     id: 'py-first-unique',
@@ -337,4 +340,13 @@ assert list(res["plan"]) == ["pro", "team"]
       { name: 'Constant data collapses', code: 'lo, hi = bootstrap_mean_ci([7, 7, 7, 7], n_boot=200, seed=1); assert abs(lo - 7.0) < 1e-6 and abs(hi - 7.0) < 1e-6' },
     ],
   },
+];
+
+export const PYTHON_PROBLEMS: PythonProblem[] = [
+  ...BASE_PYTHON_PROBLEMS.filter((p) => p.category === 'Python'),
+  ...PYTHON_CORE_EXTRA,
+  ...BASE_PYTHON_PROBLEMS.filter((p) => p.category === 'Pandas'),
+  ...PANDAS_EXTRA,
+  ...BASE_PYTHON_PROBLEMS.filter((p) => p.category === 'Stats / ML'),
+  ...STATS_EXTRA,
 ];

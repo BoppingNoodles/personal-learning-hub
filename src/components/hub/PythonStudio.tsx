@@ -140,6 +140,7 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
                 <option value="All">All levels</option>
                 <option value="Easy">Easy</option>
                 <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
               </select>
               <select
                 className="studio-filter-select"
