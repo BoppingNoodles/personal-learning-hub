@@ -628,7 +628,7 @@ input[type='checkbox'] {
 
 .schedule-row {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr) 150px auto;
+  grid-template-columns: 96px minmax(0, 1fr) 150px auto;
   gap: 16px;
   align-items: center;
   padding: 15px 12px;

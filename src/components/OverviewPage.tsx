@@ -5,30 +5,25 @@ import { CORE_MODULES, MODULES } from '../data/modules';
 import { EXAM_ARCHIVE_LINKS } from '../data/distributions';
 import {
   findRecommendedModule,
-  getCurrentStudyDay,
   getDaysUntil,
   getModuleMastery,
   getOverallMastery,
-  getRecommendedDateRange,
 } from '../lib/mastery';
 import { CountingLab } from './labs/LabsPart1';
 
 interface Props {
   progress: ProgressState;
-  onUpdateProgress: (next: ProgressState) => void;
   onOpenModule: (moduleId: string, tab?: 'lecture' | 'lab' | 'quiz') => void;
   onOpenExams: () => void;
 }
 
 export const OverviewPage: React.FC<Props> = ({
   progress,
-  onUpdateProgress,
   onOpenModule,
   onOpenExams,
 }) => {
   const overall = getOverallMastery(progress);
   const daysLeft = getDaysUntil(progress.settings.semesterStart);
-  const studyDay = Math.max(1, getCurrentStudyDay(progress.settings.startDate));
   const rec = findRecommendedModule(progress);
   const accuracy =
     progress.totalAnswered > 0
@@ -87,24 +82,8 @@ export const OverviewPage: React.FC<Props> = ({
           <div className="mini-bar">
             <span style={{ width: `${overall.pct}%` }} />
           </div>
-          <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-            <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span>Plan start date</span>
-              <input
-                type="date"
-                value={progress.settings.startDate}
-                onChange={(e) =>
-                  onUpdateProgress({
-                    ...progress,
-                    settings: { ...progress.settings, startDate: e.target.value },
-                  })
-                }
-                style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', border: '1px solid var(--grid-strong)', borderRadius: 4, padding: '2px 6px', background: 'var(--paper)' }}
-              />
-            </label>
-            <span>
-              Core pace: {CORE_MODULES.length} modules x 2 days = 20 days, leaving 9 buffer days for mock exams before Jan 19.
-            </span>
+          <div style={{ marginTop: 12, fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+            Core pace: {CORE_MODULES.length} modules x 2 days = 20 study days, plus flexible review and mock exam days. Progress saves automatically in your browser.
           </div>
         </aside>
       </section>
@@ -115,27 +94,23 @@ export const OverviewPage: React.FC<Props> = ({
             Two-day-per-chapter schedule
           </h2>
           <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-            Currently Day {studyDay} of break · Day 1: lecture + lab · Day 2: Stat 110 reading + mastery quiz
+            Day 1: lecture + interactive lab · Day 2: Stat 110 reading + mastery quiz
           </span>
         </div>
 
         <div className="schedule-list">
           {MODULES.map((m) => {
             const mast = getModuleMastery(progress, m);
-            const dateStr = getRecommendedDateRange(progress.settings.startDate, m.dayStart, m.dayEnd);
-            const isToday = !m.optional && studyDay >= m.dayStart && studyDay <= m.dayEnd;
+            const isNext = !m.optional && rec.id === m.id && !mast.isMastered;
             return (
               <div key={m.id} className="schedule-row">
                 <div className="schedule-dates">
                   {m.optional ? (
                     <span className="tag">Bonus</span>
                   ) : (
-                    <>
-                      <div style={{ fontWeight: 600, color: isToday ? 'var(--accent)' : 'var(--ink)' }}>
-                        Days {m.dayStart}–{m.dayEnd}
-                      </div>
-                      <div>{dateStr}</div>
-                    </>
+                    <div style={{ fontWeight: 600, color: isNext ? 'var(--accent)' : 'var(--ink)' }}>
+                      Days {m.dayStart}–{m.dayEnd}
+                    </div>
                   )}
                 </div>
 
@@ -168,7 +143,7 @@ export const OverviewPage: React.FC<Props> = ({
                     Lecture
                   </button>
                   <button
-                    className={`btn btn-sm ${isToday && !mast.isMastered ? 'btn-primary' : ''}`}
+                    className={`btn btn-sm ${isNext ? 'btn-primary' : ''}`}
                     onClick={() => onOpenModule(m.id, 'quiz')}
                   >
                     {mast.isMastered ? <><CheckCircle2 size={14} color="var(--ok)" /> Drill</> : 'Quiz'}

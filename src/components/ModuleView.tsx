@@ -2,7 +2,7 @@ import React from 'react';
 import { AlertTriangle, BookOpen, CheckCircle2, ExternalLink, FlaskConical, Target } from 'lucide-react';
 import type { LectureBlock, ModuleMeta, ProgressState } from '../types';
 import { LECTURES } from '../data/lectures';
-import { getModuleMastery, getRecommendedDateRange } from '../lib/mastery';
+import { getModuleMastery } from '../lib/mastery';
 import { MathBlock, MathText } from './MathText';
 import { ModuleLab } from './labs/ModuleLab';
 import { MasteryQuiz } from './MasteryQuiz';
@@ -104,7 +104,6 @@ export const ModuleView: React.FC<Props> = ({
   const lecture = LECTURES[module.id];
   const mastery = getModuleMastery(progress, module);
   const read = !!progress.lecturesRead[module.id];
-  const dateRange = getRecommendedDateRange(progress.settings.startDate, module.dayStart, module.dayEnd);
 
   const toggleRead = () => {
     onUpdateProgress({
@@ -117,7 +116,7 @@ export const ModuleView: React.FC<Props> = ({
   return (
     <div className="stage-inner">
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 10 }}>
-        <span className="tag">{module.optional ? 'Optional bonus' : `Days ${module.dayStart}–${module.dayEnd} (${dateRange})`}</span>
+        <span className="tag">{module.optional ? 'Optional bonus' : `Days ${module.dayStart}–${module.dayEnd}`}</span>
         <span className="tag tag-accent">{module.stat110Ref}</span>
         <span className="tag">{module.pitmanRef}</span>
         {mastery.isMastered && (

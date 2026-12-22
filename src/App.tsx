@@ -87,7 +87,6 @@ export const App: React.FC = () => {
         {route.view === 'overview' && (
           <OverviewPage
             progress={progress}
-            onUpdateProgress={updateProgress}
             onOpenModule={openModule}
             onOpenExams={() => setRoute({ view: 'exams' })}
           />
