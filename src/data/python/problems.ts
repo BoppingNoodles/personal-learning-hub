@@ -2,6 +2,7 @@ import type { PythonProblem } from '../../types/hub';
 import { PYTHON_CORE_EXTRA } from './pythonExtra';
 import { PANDAS_EXTRA } from './pandasExtra';
 import { STATS_EXTRA } from './statsExtra';
+import { PYTHON_EXTRA_TESTS } from './extraTests';
 
 const BASE_PYTHON_PROBLEMS: PythonProblem[] = [
   // ================= PURE PYTHON (5) =================
@@ -342,7 +343,7 @@ assert list(res["plan"]) == ["pro", "team"]
   },
 ];
 
-export const PYTHON_PROBLEMS: PythonProblem[] = [
+const RAW_PYTHON_PROBLEMS: PythonProblem[] = [
   ...BASE_PYTHON_PROBLEMS.filter((p) => p.category === 'Python'),
   ...PYTHON_CORE_EXTRA,
   ...BASE_PYTHON_PROBLEMS.filter((p) => p.category === 'Pandas'),
@@ -350,3 +351,8 @@ export const PYTHON_PROBLEMS: PythonProblem[] = [
   ...BASE_PYTHON_PROBLEMS.filter((p) => p.category === 'Stats / ML'),
   ...STATS_EXTRA,
 ];
+
+export const PYTHON_PROBLEMS: PythonProblem[] = RAW_PYTHON_PROBLEMS.map((p) => ({
+  ...p,
+  tests: [...p.tests, ...(PYTHON_EXTRA_TESTS[p.id] ?? [])],
+}));
