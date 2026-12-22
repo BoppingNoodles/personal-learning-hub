@@ -1,197 +1,388 @@
-import React from 'react';
-import {
-  ArrowRight,
-  BookOpen,
-  Briefcase,
-  Code2,
-  Database,
-  GraduationCap,
-  Map,
-} from 'lucide-react';
+import React, { useState } from 'react';
 import type { ProgressState } from '../../types';
 import type { HubRoute, HubState } from '../../types/hub';
-import { getOverallMastery } from '../../lib/mastery';
+import { CORE_MODULES } from '../../data/modules';
+import { getModuleMastery, getOverallMastery } from '../../lib/mastery';
 import { countSolved } from '../../lib/hubStore';
 import { SQL_PROBLEMS } from '../../data/sql';
 import { PYTHON_PROBLEMS } from '../../data/python/problems';
 import { CASE_STUDIES } from '../../data/cases/cases';
 import { ROADMAP_PHASES } from '../../data/roadmap';
+import { ProgressCell } from '../ProgressCell';
 
 interface Props {
   stat134Progress: ProgressState;
   hubState: HubState;
+  onUpdateHub: (next: HubState) => void;
   onNavigate: (r: HubRoute) => void;
 }
 
-export const HubHome: React.FC<Props> = ({ stat134Progress, hubState, onNavigate }) => {
-  const s134 = getOverallMastery(stat134Progress);
-  const sqlDone = countSolved(hubState.sqlSolved, SQL_PROBLEMS.map((p) => p.id));
-  const pyDone = countSolved(hubState.pythonSolved, PYTHON_PROBLEMS.map((p) => p.id));
-  const casesDone = CASE_STUDIES.filter((c) => hubState.cases[c.id]?.completed).length;
-  const allTaskIds = ROADMAP_PHASES.flatMap((p) => p.tasks.map((t) => t.id));
-  const roadDone = countSolved(hubState.roadmapDone, allTaskIds);
+export const HubHome: React.FC<Props> = ({ stat134Progress, hubState, onUpdateHub, onNavigate }) => {
+  const [addingCourse, setAddingCourse] = useState(false);
+  const [code, setCode] = useState('');
+  const [title, setTitle] = useState('');
+  const [term, setTerm] = useState('Fall 2027');
 
-  const readinessNumerator = s134.mastered + sqlDone + pyDone + casesDone + roadDone;
-  const readinessTotal = s134.total + SQL_PROBLEMS.length + PYTHON_PROBLEMS.length + CASE_STUDIES.length + allTaskIds.length;
-  const readinessPct = readinessTotal ? Math.round((readinessNumerator / readinessTotal) * 100) : 0;
+  const s134 = getOverallMastery(stat134Progress);
+  const nextLecture =
+    CORE_MODULES.find((m) => !stat134Progress.lecturesRead[m.id] && !getModuleMastery(stat134Progress, m).isMastered) ??
+    CORE_MODULES.find((m) => !getModuleMastery(stat134Progress, m).isMastered) ??
+    CORE_MODULES[0];
+
+  const allTasks = ROADMAP_PHASES.flatMap((p) => p.tasks);
+  const roadDone = countSolved(hubState.roadmapDone, allTasks.map((t) => t.id));
+  const nextTask = allTasks.find((t) => !hubState.roadmapDone[t.id]);
+
+  const sqlDone = countSolved(hubState.sqlSolved, SQL_PROBLEMS.map((p) => p.id));
+  const nextSql = SQL_PROBLEMS.find((p) => !hubState.sqlSolved[p.id]);
+
+  const pyDone = countSolved(hubState.pythonSolved, PYTHON_PROBLEMS.map((p) => p.id));
+  const nextPy = PYTHON_PROBLEMS.find((p) => !hubState.pythonSolved[p.id]);
+
+  const casesDone = CASE_STUDIES.filter((c) => hubState.cases[c.id]?.completed).length;
+  const nextCase = CASE_STUDIES.find((c) => !hubState.cases[c.id]?.completed);
+
+  const submitCourse = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!code.trim() || !title.trim()) return;
+    onUpdateHub({
+      ...hubState,
+      futureCourses: [
+        ...hubState.futureCourses,
+        { id: `course-${Date.now()}`, code: code.trim(), title: title.trim(), term: term.trim() || 'Upcoming' },
+      ],
+    });
+    setCode('');
+    setTitle('');
+    setAddingCourse(false);
+  };
 
   return (
     <div className="stage-inner">
-      <section className="overview-hero">
-        <div>
-          <h1 className="display-title">Personal Learning Hub</h1>
-          <p className="page-lead">
-            One workspace for your UC Berkeley coursework and unified Data Analyst / Data Science internship prep — built to get you application-ready for Summer 2028 by July 2027.
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 22 }}>
-            <button className="btn btn-primary" onClick={() => onNavigate({ section: 'roadmap' })}>
-              <Map size={16} /> Summer 2028 roadmap
+      <div className="page-header">
+        <h1 className="page-title">Home</h1>
+      </div>
+
+      <section aria-label="Next up">
+        <div className="section-head" style={{ marginTop: 0 }}>
+          <h2 className="section-title">Next up</h2>
+        </div>
+        <div className="row-list">
+          <div className="row-item row-item-2col">
+            <div>
+              <div className="row-meta" style={{ marginTop: 0 }}>Roadmap</div>
+              <div>
+                {nextTask ? (
+                  <button
+                    type="button"
+                    className="row-name-btn"
+                    onClick={() => onNavigate({ section: 'roadmap' })}
+                  >
+                    {nextTask.text}
+                  </button>
+                ) : (
+                  <span className="muted">All roadmap items done</span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() =>
+                onNavigate(nextTask?.link ? nextTask.link.route : { section: 'roadmap' })
+              }
+            >
+              Open
             </button>
-            <button className="btn" onClick={() => onNavigate({ section: 'stat134', view: 'overview' })}>
-              <GraduationCap size={16} /> Open Stat 134
+          </div>
+
+          <div className="row-item row-item-2col">
+            <div>
+              <div className="row-meta" style={{ marginTop: 0 }}>Stat 134 lecture</div>
+              <div>
+                <button
+                  type="button"
+                  className="row-name-btn"
+                  onClick={() =>
+                    onNavigate({ section: 'stat134', view: 'module', moduleId: nextLecture.id, tab: 'lecture' })
+                  }
+                >
+                  {nextLecture.number}. {nextLecture.title}
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() =>
+                onNavigate({ section: 'stat134', view: 'module', moduleId: nextLecture.id, tab: 'lecture' })
+              }
+            >
+              Read
             </button>
+          </div>
+
+          <div className="row-item row-item-2col">
+            <div>
+              <div className="row-meta" style={{ marginTop: 0 }}>Unsolved problem</div>
+              <div>
+                {nextSql ? (
+                  <button
+                    type="button"
+                    className="row-name-btn"
+                    onClick={() => onNavigate({ section: 'sql', problemId: nextSql.id })}
+                  >
+                    SQL: {nextSql.title}
+                  </button>
+                ) : nextPy ? (
+                  <button
+                    type="button"
+                    className="row-name-btn"
+                    onClick={() => onNavigate({ section: 'python', problemId: nextPy.id })}
+                  >
+                    Python: {nextPy.title}
+                  </button>
+                ) : (
+                  <span className="muted">All problems solved</span>
+                )}
+              </div>
+            </div>
+            {(nextSql || nextPy) && (
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() =>
+                  nextSql
+                    ? onNavigate({ section: 'sql', problemId: nextSql.id })
+                    : onNavigate({ section: 'python', problemId: nextPy!.id })
+                }
+              >
+                Solve
+              </button>
+            )}
           </div>
         </div>
-
-        <aside className="hero-panel">
-          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 12 }}>
-            Overall readiness (saved automatically)
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
-            <div className="stat-pair">
-              <span className="stat-k">Stat 134 mastery</span>
-              <span className="stat-v" style={{ color: 'var(--accent)' }}>{s134.mastered}/{s134.total}</span>
-            </div>
-            <div className="stat-pair">
-              <span className="stat-k">SQL solved</span>
-              <span className="stat-v">{sqlDone}/{SQL_PROBLEMS.length}</span>
-            </div>
-            <div className="stat-pair">
-              <span className="stat-k">Python / Pandas</span>
-              <span className="stat-v">{pyDone}/{PYTHON_PROBLEMS.length}</span>
-            </div>
-            <div className="stat-pair">
-              <span className="stat-k">Case studies</span>
-              <span className="stat-v">{casesDone}/{CASE_STUDIES.length}</span>
-            </div>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-            <span>Combined progress</span>
-            <span style={{ fontFamily: 'var(--font-mono)' }}>{readinessPct}%</span>
-          </div>
-          <div className="mini-bar" style={{ marginTop: 5 }}>
-            <span style={{ width: `${readinessPct}%` }} />
-          </div>
-        </aside>
       </section>
 
-      <section style={{ marginBottom: 34 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', margin: 0 }}>UC Berkeley courses</h2>
-          <button className="btn btn-ghost btn-sm" onClick={() => onNavigate({ section: 'courses' })}>
-            Manage courses <ArrowRight size={14} />
-          </button>
-        </div>
-        <div className="hub-card-grid">
+      <section aria-label="Courses">
+        <div className="section-head">
+          <h2 className="section-title">Courses</h2>
           <button
             type="button"
-            className="hub-card"
+            className="text-link-btn"
+            onClick={() => setAddingCourse((v) => !v)}
+          >
+            {addingCourse ? 'Cancel' : '+ Add upcoming course'}
+          </button>
+        </div>
+
+        <div className="row-list">
+          <div
+            className="row-item row-item-clickable"
             onClick={() => onNavigate({ section: 'stat134', view: 'overview' })}
           >
-            <div className="hub-card-top">
-              <span className="tag tag-accent">Spring 2027</span>
-              <span className="hub-mono">{s134.mastered}/{s134.total} mastered</span>
+            <button
+              type="button"
+              className="row-name-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate({ section: 'stat134', view: 'overview' });
+              }}
+            >
+              Stat 134
+            </button>
+            <ProgressCell
+              label={`${s134.mastered}/${s134.total} mastered`}
+              done={s134.mastered}
+              pct={s134.pct}
+            />
+            <div className="row-next" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={() =>
+                  onNavigate({ section: 'stat134', view: 'module', moduleId: nextLecture.id, tab: 'lecture' })
+                }
+              >
+                {nextLecture.number}. {nextLecture.shortTitle}
+              </button>
             </div>
-            <h3>Stat 134: Concepts of Probability</h3>
-            <p>11 lectures bridged from Data 8 &amp; Data 100, interactive labs, dynamic mastery quizzes with side formula sheets, and mock exams.</p>
-            <div className="mini-bar">
-              <span style={{ width: `${s134.pct}%` }} />
-            </div>
-          </button>
+          </div>
 
-          <button
-            type="button"
-            className="hub-card hub-card-dashed"
-            onClick={() => onNavigate({ section: 'courses' })}
+          {hubState.futureCourses.map((c) => (
+            <div
+              key={c.id}
+              className="row-item row-item-clickable"
+              onClick={() => onNavigate({ section: 'courses' })}
+            >
+              <button
+                type="button"
+                className="row-name-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onNavigate({ section: 'courses' });
+                }}
+              >
+                {c.code}
+              </button>
+              <span className="muted" style={{ fontSize: 12.5 }}>{c.term}</span>
+              <div className="row-next">{c.title}</div>
+            </div>
+          ))}
+        </div>
+
+        {addingCourse && (
+          <form
+            onSubmit={submitCourse}
+            style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}
           >
-            <div className="hub-card-top">
-              <span className="tag">Ready slot</span>
-            </div>
-            <h3>+ Add upcoming course</h3>
-            <p>
-              {hubState.futureCourses.length === 0
-                ? 'Track your next Berkeley courses (e.g., Stat 135, Data 101, CS 61B) as placeholders until you want to build them out.'
-                : `${hubState.futureCourses.length} upcoming course${hubState.futureCourses.length === 1 ? '' : 's'} tracked in your planner.`}
-            </p>
-          </button>
-        </div>
+            <input
+              type="text"
+              className="input"
+              style={{ flex: '0 0 110px', minWidth: 96 }}
+              placeholder="Stat 135"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              aria-label="Course code"
+            />
+            <input
+              type="text"
+              className="input"
+              style={{ flex: '1 1 200px', maxWidth: 'none' }}
+              placeholder="Course title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              aria-label="Course title"
+            />
+            <input
+              type="text"
+              className="input"
+              style={{ flex: '0 0 110px', minWidth: 96 }}
+              placeholder="Fall 2027"
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+              aria-label="Term"
+            />
+            <button type="submit" className="btn btn-sm">Add</button>
+          </form>
+        )}
       </section>
 
-      <section>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', margin: 0 }}>
-            Data Analyst / Data Science interview prep
-          </h2>
-          <span className="tag tag-gold">Target: July 2027</span>
+      <section aria-label="Interview prep">
+        <div className="section-head">
+          <h2 className="section-title">Interview prep</h2>
+          <span className="muted" style={{ fontSize: 12 }}>Target: July 2027</span>
         </div>
 
-        <div className="hub-card-grid">
-          <button type="button" className="hub-card" onClick={() => onNavigate({ section: 'roadmap' })}>
-            <div className="hub-card-top">
-              <span className="tag tag-gold"><Map size={12} /> 4 phases</span>
-              <span className="hub-mono">{roadDone}/{allTaskIds.length} done</span>
+        <div className="row-list">
+          <div className="row-item row-item-clickable" onClick={() => onNavigate({ section: 'roadmap' })}>
+            <button
+              type="button"
+              className="row-name-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate({ section: 'roadmap' });
+              }}
+            >
+              Roadmap
+            </button>
+            <ProgressCell
+              label={`${roadDone}/${allTasks.length}`}
+              done={roadDone}
+              pct={Math.round((roadDone / Math.max(1, allTasks.length)) * 100)}
+            />
+            <div className="row-next" onClick={(e) => e.stopPropagation()}>
+              {nextTask ? (
+                <button type="button" onClick={() => onNavigate({ section: 'roadmap' })}>
+                  {nextTask.text}
+                </button>
+              ) : (
+                'Done'
+              )}
             </div>
-            <h3>Summer 2028 Roadmap</h3>
-            <p>Month-by-month checklist from Winter Break through July 2027 applications, unified across DA and DS skills.</p>
-            <div className="mini-bar">
-              <span style={{ width: `${Math.round((roadDone / Math.max(1, allTaskIds.length)) * 100)}%`, background: 'var(--gold)' }} />
-            </div>
-          </button>
+          </div>
 
-          <button type="button" className="hub-card" onClick={() => onNavigate({ section: 'sql' })}>
-            <div className="hub-card-top">
-              <span className="tag tag-accent"><Database size={12} /> SQLite WASM</span>
-              <span className="hub-mono">{sqlDone}/{SQL_PROBLEMS.length} solved</span>
+          <div className="row-item row-item-clickable" onClick={() => onNavigate({ section: 'sql' })}>
+            <button
+              type="button"
+              className="row-name-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate({ section: 'sql' });
+              }}
+            >
+              SQL
+            </button>
+            <ProgressCell
+              label={`${sqlDone}/${SQL_PROBLEMS.length}`}
+              done={sqlDone}
+              pct={Math.round((sqlDone / SQL_PROBLEMS.length) * 100)}
+            />
+            <div className="row-next" onClick={(e) => e.stopPropagation()}>
+              {nextSql ? (
+                <button type="button" onClick={() => onNavigate({ section: 'sql', problemId: nextSql.id })}>
+                  {nextSql.title}
+                </button>
+              ) : (
+                'Done'
+              )}
             </div>
-            <h3>SQL Interview Studio</h3>
-            <p>Real in-browser SQLite execution with auto-grading against visible and hidden edge-case databases.</p>
-            <div className="mini-bar">
-              <span style={{ width: `${Math.round((sqlDone / SQL_PROBLEMS.length) * 100)}%` }} />
-            </div>
-          </button>
+          </div>
 
-          <button type="button" className="hub-card" onClick={() => onNavigate({ section: 'python' })}>
-            <div className="hub-card-top">
-              <span className="tag tag-accent"><Code2 size={12} /> Pyodide Python</span>
-              <span className="hub-mono">{pyDone}/{PYTHON_PROBLEMS.length} solved</span>
+          <div className="row-item row-item-clickable" onClick={() => onNavigate({ section: 'python' })}>
+            <button
+              type="button"
+              className="row-name-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate({ section: 'python' });
+              }}
+            >
+              Python
+            </button>
+            <ProgressCell
+              label={`${pyDone}/${PYTHON_PROBLEMS.length}`}
+              done={pyDone}
+              pct={Math.round((pyDone / PYTHON_PROBLEMS.length) * 100)}
+            />
+            <div className="row-next" onClick={(e) => e.stopPropagation()}>
+              {nextPy ? (
+                <button type="button" onClick={() => onNavigate({ section: 'python', problemId: nextPy.id })}>
+                  {nextPy.title}
+                </button>
+              ) : (
+                'Done'
+              )}
             </div>
-            <h3>Python &amp; Pandas Lab</h3>
-            <p>Pure Python, Pandas wrangling, and DS/Stats coding drills with lazy-loaded browser execution and unit tests.</p>
-            <div className="mini-bar">
-              <span style={{ width: `${Math.round((pyDone / PYTHON_PROBLEMS.length) * 100)}%` }} />
-            </div>
-          </button>
+          </div>
 
-          <button type="button" className="hub-card" onClick={() => onNavigate({ section: 'cases' })}>
-            <div className="hub-card-top">
-              <span className="tag"><Briefcase size={12} /> DA + DS cases</span>
-              <span className="hub-mono">{casesDone}/{CASE_STUDIES.length} complete</span>
+          <div className="row-item row-item-clickable" onClick={() => onNavigate({ section: 'cases' })}>
+            <button
+              type="button"
+              className="row-name-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate({ section: 'cases' });
+              }}
+            >
+              Case studies
+            </button>
+            <ProgressCell
+              label={`${casesDone}/${CASE_STUDIES.length}`}
+              done={casesDone}
+              pct={Math.round((casesDone / CASE_STUDIES.length) * 100)}
+            />
+            <div className="row-next" onClick={(e) => e.stopPropagation()}>
+              {nextCase ? (
+                <button type="button" onClick={() => onNavigate({ section: 'cases', caseId: nextCase.id })}>
+                  {nextCase.title}
+                </button>
+              ) : (
+                'Done'
+              )}
             </div>
-            <h3>Case Studies &amp; A/B Tests</h3>
-            <p>Metric drops, experiment design, Bayes fraud precision, Simpson’s paradox, SRM, and saved structured worksheets.</p>
-            <div className="mini-bar">
-              <span style={{ width: `${Math.round((casesDone / CASE_STUDIES.length) * 100)}%` }} />
-            </div>
-          </button>
+          </div>
         </div>
       </section>
-
-      <div className="callout" style={{ marginTop: 28, display: 'flex', gap: 12, alignItems: 'center' }}>
-        <BookOpen size={18} color="var(--accent)" style={{ flexShrink: 0 }} />
-        <div style={{ fontSize: '0.88rem', color: 'var(--ink-soft)' }}>
-          DA and DS internship screens overlap heavily, so Interview Prep uses <strong>one unified track</strong> tagged with <code>Shared</code>, <code>DA Core</code>, and <code>DS Core</code>. Filter any studio or the roadmap anytime to focus on a role.
-        </div>
-      </div>
     </div>
   );
 };

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowRight, Plus, Trash2 } from 'lucide-react';
 import type { ProgressState } from '../../types';
 import type { HubRoute, HubState } from '../../types/hub';
 import { getOverallMastery } from '../../lib/mastery';
+import { ProgressCell } from '../ProgressCell';
 
 interface Props {
   stat134Progress: ProgressState;
@@ -18,6 +18,7 @@ export const CoursesPage: React.FC<Props> = ({
   onNavigate,
 }) => {
   const s134 = getOverallMastery(stat134Progress);
+  const [adding, setAdding] = useState(false);
   const [code, setCode] = useState('');
   const [title, setTitle] = useState('');
   const [term, setTerm] = useState('Fall 2027');
@@ -34,6 +35,7 @@ export const CoursesPage: React.FC<Props> = ({
     });
     setCode('');
     setTitle('');
+    setAdding(false);
   };
 
   const removeCourse = (id: string) => {
@@ -45,67 +47,80 @@ export const CoursesPage: React.FC<Props> = ({
 
   return (
     <div className="stage-inner">
-      <h1 className="display-title">UC Berkeley courses</h1>
-      <p className="page-lead">
-        Your active probability course lives here alongside a clean placeholder shelf for upcoming courses you want to track or build out next.
-      </p>
+      <div className="page-header">
+        <h1 className="page-title">Courses</h1>
+        <button type="button" className="text-link-btn" onClick={() => setAdding((v) => !v)}>
+          {adding ? 'Cancel' : '+ Add upcoming course'}
+        </button>
+      </div>
 
-      <div className="hub-card-grid" style={{ marginTop: 24 }}>
-        <div className="hub-card" style={{ cursor: 'default' }}>
-          <div className="hub-card-top">
-            <span className="tag tag-accent">Active · Spring 2027</span>
-            <span className="hub-mono">{s134.mastered}/{s134.total} mastered</span>
-          </div>
-          <h3>Stat 134: Concepts of Probability</h3>
-          <p>Mapped to Harvard Stat 110 (Blitzstein &amp; Hwang) and Pitman’s <em>Probability</em>, complete with interactive labs, dynamic quizzes, side formula sheets, and mock exams.</p>
-          <div className="mini-bar" style={{ marginBottom: 14 }}>
-            <span style={{ width: `${s134.pct}%` }} />
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <button className="btn btn-primary btn-sm" onClick={() => onNavigate({ section: 'stat134', view: 'overview' })}>
-              Open Stat 134 <ArrowRight size={14} />
+      <div className="row-list">
+        <div
+          className="row-item row-item-clickable"
+          onClick={() => onNavigate({ section: 'stat134', view: 'overview' })}
+        >
+          <div>
+            <button
+              type="button"
+              className="row-name-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate({ section: 'stat134', view: 'overview' });
+              }}
+            >
+              Stat 134: Probability
             </button>
-            <button className="btn btn-sm" onClick={() => onNavigate({ section: 'stat134', view: 'exams' })}>
-              Mock exams
+            <div className="row-meta">Spring 2027</div>
+          </div>
+          <ProgressCell
+            label={`${s134.mastered}/${s134.total} mastered`}
+            done={s134.mastered}
+            pct={s134.pct}
+          />
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }} onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="text-link-btn"
+              onClick={() => onNavigate({ section: 'stat134', view: 'exams' })}
+            >
+              Exams
             </button>
-            <button className="btn btn-sm" onClick={() => onNavigate({ section: 'stat134', view: 'reference' })}>
-              Distributions ref
+            <button
+              type="button"
+              className="text-link-btn"
+              onClick={() => onNavigate({ section: 'stat134', view: 'reference' })}
+            >
+              Reference
             </button>
           </div>
         </div>
 
         {hubState.futureCourses.map((c) => (
-          <div key={c.id} className="hub-card hub-card-dashed" style={{ cursor: 'default' }}>
-            <div className="hub-card-top">
-              <span className="tag">{c.term}</span>
+          <div key={c.id} className="row-item">
+            <div>
+              <div style={{ fontWeight: 500, fontSize: 14 }}>{c.code}: {c.title}</div>
+              <div className="row-meta">{c.term}</div>
+            </div>
+            <span className="muted" style={{ fontSize: 12.5 }}>Planned</span>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
-                style={{ padding: '2px 6px' }}
+                className="text-link-btn"
                 onClick={() => removeCourse(c.id)}
-                aria-label={`Remove ${c.code}`}
               >
-                <Trash2 size={14} />
+                Remove
               </button>
             </div>
-            <h3>{c.code}: {c.title}</h3>
-            <p>Placeholder slot saved locally. Ask anytime to expand this course into full lectures, labs, and quizzes like Stat 134.</p>
           </div>
         ))}
       </div>
 
-      <section className="quiz-sheet" style={{ marginTop: 28, maxWidth: 780 }}>
-        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', margin: '0 0 6px' }}>
-          Add an upcoming course slot
-        </h2>
-        <p style={{ fontSize: '0.86rem', color: 'var(--ink-muted)', margin: '0 0 14px' }}>
-          Saved automatically in your browser (for example: Stat 135, Data 101, Data 102, CS 61B, Math 110).
-        </p>
-        <form onSubmit={addCourse} style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+      {adding && (
+        <form onSubmit={addCourse} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
           <input
             type="text"
-            className="numeric-input"
-            style={{ maxWidth: 120, minWidth: 100, flex: '0 0 115px' }}
+            className="input"
+            style={{ flex: '0 0 115px', minWidth: 100 }}
             placeholder="Stat 135"
             value={code}
             onChange={(e) => setCode(e.target.value)}
@@ -113,27 +128,25 @@ export const CoursesPage: React.FC<Props> = ({
           />
           <input
             type="text"
-            className="numeric-input"
-            style={{ minWidth: 230, flex: '1 1 250px', maxWidth: 'none' }}
-            placeholder="Concepts of Statistics"
+            className="input"
+            style={{ flex: '1 1 220px', maxWidth: 'none' }}
+            placeholder="Course title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             aria-label="Course title"
           />
           <input
             type="text"
-            className="numeric-input"
-            style={{ maxWidth: 125, minWidth: 100, flex: '0 0 115px' }}
+            className="input"
+            style={{ flex: '0 0 115px', minWidth: 100 }}
             placeholder="Fall 2027"
             value={term}
             onChange={(e) => setTerm(e.target.value)}
             aria-label="Term"
           />
-          <button type="submit" className="btn btn-primary btn-sm">
-            <Plus size={15} /> Add course
-          </button>
+          <button type="submit" className="btn btn-primary btn-sm">Add</button>
         </form>
-      </section>
+      )}
     </div>
   );
 };

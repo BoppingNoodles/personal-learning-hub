@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, CheckSquare, Square } from 'lucide-react';
 import type { HubRoute, HubState, RoleTag } from '../../types/hub';
 import { AB_CHEAT_SHEET, CASE_STUDIES } from '../../data/cases/cases';
 import { getCaseProgress } from '../../lib/hubStore';
@@ -79,26 +78,21 @@ export const CaseStudiesPage: React.FC<Props> = ({
 
   return (
     <div className="stage-inner">
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, marginBottom: 18 }}>
-        <div>
-          <h1 className="display-title">Case Studies &amp; A/B Tests</h1>
-          <p className="page-lead" style={{ marginTop: 6 }}>
-            Product sense, metric debugging, experiment design, and statistical pitfalls — draft your structured answers (saved automatically) and grade yourself with the rubric.
-          </p>
-        </div>
-        <span className="tag tag-accent" style={{ fontFamily: 'var(--font-mono)' }}>
-          {doneCount}/{CASE_STUDIES.length} complete
+      <div className="page-header">
+        <h1 className="page-title">Case studies</h1>
+        <span className="muted" style={{ fontSize: 13 }}>
+          {doneCount === 0 ? 'Not started' : `${doneCount}/${CASE_STUDIES.length} complete`}
         </span>
       </div>
 
       <div className="studio-layout">
-        <aside className="studio-list-panel" aria-label="Case study list">
+        <aside className="studio-list-panel" aria-label="Case studies">
           <div className="studio-filters">
             <select
               className="studio-filter-select"
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as 'All' | RoleTag)}
-              aria-label="Filter case studies by role"
+              aria-label="Role"
             >
               <option value="All">All roles</option>
               <option value="Shared">Shared</option>
@@ -121,10 +115,10 @@ export const CaseStudiesPage: React.FC<Props> = ({
                 >
                   <div className="studio-item-title">
                     <span>{c.title}</span>
-                    {done && <CheckCircle2 size={14} color="var(--ok)" style={{ flexShrink: 0 }} />}
+                    {done && <span className="solved-mark">Done</span>}
                   </div>
                   <div className="studio-item-meta">
-                    <span className={`diff-${c.difficulty.toLowerCase()}`}>{c.difficulty}</span>
+                    <span>{c.difficulty}</span>
                     <span>{c.role}</span>
                     <span>{c.estimatedMinutes}m</span>
                   </div>
@@ -134,35 +128,33 @@ export const CaseStudiesPage: React.FC<Props> = ({
           </div>
         </aside>
 
-        <section className="quiz-sheet" style={{ padding: '22px 24px' }}>
+        <section className="quiz-sheet">
           <div className="quiz-meta-row">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-              <span className="tag"><span className={`diff-${study.difficulty.toLowerCase()}`}>{study.difficulty}</span></span>
-              <span className="tag tag-accent">{study.role}</span>
-              <span className="tag tag-gold">{study.category}</span>
-              <span className="tag">~{study.estimatedMinutes} min</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+              <span className="label">{study.difficulty}</span>
+              <span className="label">{study.role}</span>
+              <span className="label">{study.category}</span>
             </div>
             <button
               type="button"
               className={`btn btn-sm ${cp.completed ? '' : 'btn-primary'}`}
               onClick={toggleComplete}
             >
-              <CheckCircle2 size={14} color={cp.completed ? 'var(--ok)' : 'currentColor'} />
               {cp.completed ? 'Completed' : 'Mark complete'}
             </button>
           </div>
 
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.48rem', margin: '0 0 8px' }}>{study.title}</h2>
-          <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.04rem', lineHeight: 1.62, margin: '0 0 14px' }}>
+          <h2 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 6px' }}>{study.title}</h2>
+          <p style={{ fontSize: 14, lineHeight: 1.58, margin: '0 0 12px' }}>
             <MathText text={study.context} />
           </p>
 
           {study.dataSnapshot && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, padding: '12px 14px', background: 'var(--surface-tint)', border: '1px solid var(--grid)', borderRadius: 'var(--r-md)', marginBottom: 16 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, padding: '8px 12px', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', marginBottom: 12 }}>
               {study.dataSnapshot.map((d) => (
-                <div key={d.label} className="stat-pair" style={{ minWidth: 140 }}>
+                <div key={d.label} className="stat-pair">
                   <span className="stat-k">{d.label}</span>
-                  <span className="stat-v" style={{ fontSize: '0.96rem' }}>{d.value}</span>
+                  <span className="stat-v" style={{ fontSize: 13 }}>{d.value}</span>
                 </div>
               ))}
             </div>
@@ -171,18 +163,18 @@ export const CaseStudiesPage: React.FC<Props> = ({
           {study.stat134Link && (
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
-              style={{ marginBottom: 12, color: 'var(--accent)' }}
+              className="text-link-btn"
+              style={{ marginBottom: 10 }}
               onClick={() => onNavigate({ section: 'stat134', view: 'module', moduleId: study.stat134Link!.moduleId, tab: 'lecture' })}
             >
-              {study.stat134Link.label} <ArrowRight size={13} />
+              {study.stat134Link.label}
             </button>
           )}
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 6 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 4 }}>
             {study.sections.map((sec) => (
               <div key={sec.id}>
-                <label style={{ display: 'block', fontSize: '0.88rem', fontWeight: 700, marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 4 }}>
                   {sec.prompt}
                 </label>
                 <textarea
@@ -195,41 +187,45 @@ export const CaseStudiesPage: React.FC<Props> = ({
             ))}
           </div>
 
-          <div style={{ marginTop: 22, paddingTop: 16, borderTop: '1px solid var(--grid)' }}>
-            <h3 style={{ fontSize: '0.95rem', margin: '0 0 10px' }}>Self-check rubric ({cp.checkedRubric.length}/{study.rubric.length})</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+          <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
+              Rubric ({cp.checkedRubric.length}/{study.rubric.length})
+            </div>
+            <div className="row-list">
               {study.rubric.map((item, idx) => {
                 const checked = cp.checkedRubric.includes(idx);
                 return (
-                  <button
+                  <label
                     key={idx}
-                    type="button"
-                    className={`roadmap-task ${checked ? 'done' : ''}`}
-                    style={{ width: '100%', textAlign: 'left', cursor: 'pointer' }}
-                    onClick={() => toggleRubric(idx)}
+                    className={`rubric-item ${checked ? 'done' : ''}`}
                   >
-                    <span style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: '0.88rem', color: 'var(--ink)' }}>
-                      {checked ? <CheckSquare size={17} color="var(--ok)" style={{ flexShrink: 0, marginTop: 2 }} /> : <Square size={17} color="var(--ink-muted)" style={{ flexShrink: 0, marginTop: 2 }} />}
-                      <span><MathText text={item} /></span>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleRubric(idx)}
+                      style={{ marginTop: 3, flexShrink: 0 }}
+                    />
+                    <span className="roadmap-text" style={{ minWidth: 0 }}>
+                      <MathText text={item} />
                     </span>
-                  </button>
+                  </label>
                 );
               })}
             </div>
           </div>
 
-          <div style={{ marginTop: 18 }}>
+          <div style={{ marginTop: 12 }}>
             <button type="button" className="btn btn-sm" onClick={() => setShowSample((s) => !s)}>
-              {showSample ? 'Hide sample strong answer' : 'Reveal sample strong answer'}
+              {showSample ? 'Hide sample answer' : 'Sample answer'}
             </button>
             {showSample && (
-              <div className="callout callout-example" style={{ marginTop: 12 }}>
+              <div className="callout" style={{ marginTop: 10 }}>
                 {study.sampleAnswer.map((sec) => (
-                  <div key={sec.heading} style={{ marginBottom: 10 }}>
-                    <div style={{ fontWeight: 700, fontSize: '0.86rem', marginBottom: 4 }}>{sec.heading}</div>
-                    <ul style={{ margin: 0, paddingLeft: '1.25em', fontSize: '0.88rem' }}>
+                  <div key={sec.heading} style={{ marginBottom: 8 }}>
+                    <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 3 }}>{sec.heading}</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.25em', fontSize: 13 }}>
                       {sec.bullets.map((b, i) => (
-                        <li key={i} style={{ marginBottom: 4 }}><MathText text={b} /></li>
+                        <li key={i} style={{ marginBottom: 3 }}><MathText text={b} /></li>
                       ))}
                     </ul>
                   </div>
@@ -240,22 +236,22 @@ export const CaseStudiesPage: React.FC<Props> = ({
         </section>
       </div>
 
-      <section style={{ marginTop: 32 }}>
-        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', marginBottom: 8 }}>
-          A/B testing &amp; case quick reference
-        </h2>
+      <section style={{ marginTop: 24 }}>
+        <div className="section-head" style={{ marginTop: 0 }}>
+          <h2 className="section-title">A/B testing reference</h2>
+        </div>
         <div className="data-table-wrap">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Concept</th>
-                <th>Key formula / interview takeaway</th>
+                <th>Term</th>
+                <th>Note</th>
               </tr>
             </thead>
             <tbody>
               {AB_CHEAT_SHEET.map((row) => (
                 <tr key={row.term}>
-                  <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{row.term}</td>
+                  <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{row.term}</td>
                   <td>{row.formula}</td>
                 </tr>
               ))}

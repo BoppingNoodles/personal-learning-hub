@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Eye, Lightbulb, Play, RotateCcw, Send, XCircle } from 'lucide-react';
 import type { SqlJsStatic } from 'sql.js';
 import type { DifficultyLevel, HubState, RoleTag } from '../../types/hub';
 import { SQL_PROBLEMS } from '../../data/sql';
@@ -22,31 +21,29 @@ interface Props {
 
 const ResultTable: React.FC<{ table: QueryResultTable; emptyMsg?: string }> = ({ table, emptyMsg }) => {
   if (table.columns.length === 0) {
-    return <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>{emptyMsg ?? 'Query returned no columns.'}</div>;
+    return <div className="muted" style={{ fontSize: 12.5 }}>{emptyMsg ?? 'No columns returned.'}</div>;
   }
   return (
-    <div className="data-table-wrap" style={{ margin: '8px 0 0' }}>
+    <div className="data-table-wrap" style={{ margin: '6px 0 0' }}>
       <table className="data-table">
         <thead>
           <tr>
             {table.columns.map((c, i) => (
-              <th key={i} style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}>{c}</th>
+              <th key={i}><code>{c}</code></th>
             ))}
           </tr>
         </thead>
         <tbody>
           {table.values.length === 0 ? (
             <tr>
-              <td colSpan={table.columns.length} style={{ color: 'var(--ink-muted)', fontStyle: 'italic' }}>
-                0 rows returned
-              </td>
+              <td colSpan={table.columns.length} className="muted">0 rows</td>
             </tr>
           ) : (
             table.values.map((row, r) => (
               <tr key={r}>
                 {row.map((val, c) => (
-                  <td key={c} style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem' }}>
-                    {val === null ? <span style={{ color: 'var(--ink-muted)' }}>NULL</span> : String(val)}
+                  <td key={c}>
+                    <code>{val === null ? 'NULL' : String(val)}</code>
                   </td>
                 ))}
               </tr>
@@ -77,7 +74,7 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
         if (alive) setSqlEngine(SQL);
       })
       .catch((err) => {
-        if (alive) setEngineError(err instanceof Error ? err.message : 'Failed to load SQLite WASM runtime.');
+        if (alive) setEngineError(err instanceof Error ? err.message : 'Failed to load SQL runtime.');
       });
     return () => {
       alive = false;
@@ -166,35 +163,30 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
 
   return (
     <div className="stage-inner">
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, marginBottom: 18 }}>
-        <div>
-          <h1 className="display-title">SQL Interview Studio</h1>
-          <p className="page-lead" style={{ marginTop: 6 }}>
-            Real in-browser SQLite 3 execution with auto-grading against both visible and hidden edge-case databases. Press <code>Ctrl+Enter</code> to run.
-          </p>
-        </div>
-        <span className="tag tag-accent" style={{ fontFamily: 'var(--font-mono)' }}>
-          {solvedCount}/{SQL_PROBLEMS.length} solved
+      <div className="page-header">
+        <h1 className="page-title">SQL</h1>
+        <span className="muted" style={{ fontSize: 13 }}>
+          {solvedCount === 0 ? 'Not started' : `${solvedCount}/${SQL_PROBLEMS.length} solved`}
         </span>
       </div>
 
       {engineError && (
-        <div className="callout" style={{ background: 'var(--err-soft)', borderColor: 'var(--err-border)' }}>
-          <strong>SQLite runtime failed to load:</strong> {engineError}
+        <div className="feedback-panel err" style={{ marginTop: 0, marginBottom: 14 }}>
+          {engineError}
         </div>
       )}
 
       <div className="studio-layout">
-        <aside className="studio-list-panel" aria-label="SQL problem list">
+        <aside className="studio-list-panel" aria-label="SQL problems">
           <div className="studio-filters">
             <div style={{ display: 'flex', gap: 6 }}>
               <select
                 className="studio-filter-select"
                 value={diffFilter}
                 onChange={(e) => setDiffFilter(e.target.value as 'All' | DifficultyLevel)}
-                aria-label="Filter by difficulty"
+                aria-label="Difficulty"
               >
-                <option value="All">All difficulties</option>
+                <option value="All">All levels</option>
                 <option value="Easy">Easy</option>
                 <option value="Medium">Medium</option>
                 <option value="Hard">Hard</option>
@@ -203,7 +195,7 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
                 className="studio-filter-select"
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value as 'All' | RoleTag)}
-                aria-label="Filter by role"
+                aria-label="Role"
               >
                 <option value="All">All roles</option>
                 <option value="Shared">Shared</option>
@@ -224,52 +216,49 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
                 >
                   <div className="studio-item-title">
                     <span>{p.title}</span>
-                    {solved && <CheckCircle2 size={14} color="var(--ok)" style={{ flexShrink: 0 }} />}
+                    {solved && <span className="solved-mark">Done</span>}
                   </div>
                   <div className="studio-item-meta">
-                    <span className={`diff-${p.difficulty.toLowerCase()}`}>{p.difficulty}</span>
+                    <span>{p.difficulty}</span>
                     <span>{p.role}</span>
                   </div>
                 </button>
               );
             })}
             {filtered.length === 0 && (
-              <div style={{ padding: 14, fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-                No problems match those filters.
+              <div className="muted" style={{ padding: 12, fontSize: 12.5 }}>
+                No matches.
               </div>
             )}
           </div>
         </aside>
 
-        <section className="quiz-sheet" style={{ padding: '22px 24px' }}>
+        <section className="quiz-sheet">
           <div className="quiz-meta-row">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-              <span className={`tag`}><span className={`diff-${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span></span>
-              <span className="tag tag-accent">{problem.role}</span>
-              <span className="tag tag-gold">{problem.sourceStyle}</span>
-              {problem.tags.map((t) => <span key={t} className="tag">{t}</span>)}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+              <span className="label">{problem.difficulty}</span>
+              <span className="label">{problem.role}</span>
+              {problem.tags.map((t) => <span key={t} className="label">{t}</span>)}
             </div>
-            {hubState.sqlSolved[problem.id] && (
-              <span className="tag tag-ok"><CheckCircle2 size={13} /> Solved</span>
-            )}
+            {hubState.sqlSolved[problem.id] && <span className="label label-ok">Solved</span>}
           </div>
 
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', margin: '0 0 8px' }}>{problem.title}</h2>
-          <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem', lineHeight: 1.6, margin: '0 0 14px' }}>
+          <h2 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 6px' }}>{problem.title}</h2>
+          <p style={{ fontSize: 14, lineHeight: 1.55, margin: '0 0 12px' }}>
             <MathText text={problem.prompt} />
           </p>
 
-          <div style={{ marginBottom: 14 }}>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowSchema((s) => !s)}>
-              <Eye size={14} /> {showSchema ? 'Hide table schemas & sample rows' : 'Show table schemas & sample rows'}
+          <div style={{ marginBottom: 12 }}>
+            <button type="button" className="text-link-btn" onClick={() => setShowSchema((s) => !s)}>
+              {showSchema ? 'Hide schema' : 'Show schema'}
             </button>
             {showSchema && (
               <div className="schema-grid" style={{ marginTop: 8 }}>
                 {problem.tables.map((t) => (
-                  <div key={t.name} style={{ background: 'var(--surface-tint)', border: '1px solid var(--grid)', borderRadius: 'var(--r-md)', padding: '10px 12px' }}>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', fontWeight: 700, marginBottom: 4 }}>
-                      {t.name}{' '}
-                      <span style={{ fontWeight: 400, color: 'var(--ink-muted)' }}>
+                  <div key={t.name} className="schema-box">
+                    <div style={{ fontSize: 12.5, marginBottom: 4 }}>
+                      <code style={{ fontWeight: 500 }}>{t.name}</code>{' '}
+                      <span className="muted">
                         ({t.columns.map((c) => `${c.name}: ${c.type}`).join(', ')})
                       </span>
                     </div>
@@ -280,33 +269,38 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
             )}
           </div>
 
-          <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 6 }}>
-            SQLite query {!sqlEngine && !engineError ? '(loading WASM engine...)' : ''}
-          </label>
           <textarea
             className="code-editor"
             value={code}
             onChange={(e) => updateCode(e.target.value)}
             onKeyDown={handleKeyDown}
             spellCheck={false}
-            aria-label="SQL query editor"
+            aria-label="SQL query"
           />
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-            <button className="btn btn-sm" onClick={handleRun} disabled={!sqlEngine}>
-              <Play size={14} /> Run query
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+            <button type="button" className="btn btn-sm" onClick={handleRun} disabled={!sqlEngine}>
+              Run
             </button>
-            <button className="btn btn-primary btn-sm" onClick={handleSubmit} disabled={!sqlEngine}>
-              <Send size={14} /> Submit &amp; grade
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleSubmit} disabled={!sqlEngine}>
+              Submit
             </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => setShowHint((h) => !h)}>
-              <Lightbulb size={14} /> {showHint ? 'Hide hint' : 'Hint'}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowHint((h) => !h)}>
+              {showHint ? 'Hide hint' : 'Hint'}
             </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => setShowSolution((s) => !s)}>
-              {showSolution ? 'Hide solution' : 'Show solution'}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowSolution((s) => !s)}>
+              {showSolution ? 'Hide solution' : 'Solution'}
             </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => { updateCode(problem.starterSql); setRunResult(null); setGradeReport(null); }}>
-              <RotateCcw size={14} /> Reset
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                updateCode(problem.starterSql);
+                setRunResult(null);
+                setGradeReport(null);
+              }}
+            >
+              Reset
             </button>
           </div>
 
@@ -317,21 +311,21 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
           )}
 
           {showSolution && (
-            <div className="callout" style={{ marginTop: 14 }}>
-              <div className="callout-title">Reference SQLite solution</div>
+            <div className="callout" style={{ marginTop: 12 }}>
+              <div className="callout-title">Solution</div>
               <pre className="code-pre">{problem.solutionSql}</pre>
-              <p style={{ margin: '10px 0 0', fontSize: '0.88rem', color: 'var(--ink-soft)' }}>
+              <p className="muted" style={{ margin: '8px 0 0', fontSize: 13 }}>
                 <MathText text={problem.explanation} />
               </p>
             </div>
           )}
 
           {runResult && (
-            <div className="callout" style={{ marginTop: 14, background: runResult.ok ? 'var(--surface-tint)' : 'var(--err-soft)', borderColor: runResult.ok ? 'var(--grid-strong)' : 'var(--err-border)' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: runResult.ok ? 'var(--ink)' : 'var(--err)' }}>
+            <div className={runResult.ok ? 'callout' : 'feedback-panel err'} style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: runResult.ok ? 'var(--text)' : 'var(--err)' }}>
                 {runResult.ok
-                  ? `Ran in ${runResult.durationMs} ms · ${runResult.table?.values.length ?? 0} row(s)`
-                  : 'SQL error'}
+                  ? `${runResult.table?.values.length ?? 0} row(s) · ${runResult.durationMs} ms`
+                  : 'Error'}
               </div>
               {runResult.error ? (
                 <pre className="code-pre" style={{ color: 'var(--err)' }}>{runResult.error}</pre>
@@ -343,37 +337,27 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
 
           {gradeReport && (
             <div className={`feedback-panel ${gradeReport.passed ? 'ok' : 'err'}`}>
-              <div className="feedback-title" style={{ color: gradeReport.passed ? 'var(--ok)' : 'var(--err)' }}>
-                {gradeReport.passed ? (
-                  <><CheckCircle2 size={18} /> All tests passed (visible + hidden edge cases!)</>
-                ) : (
-                  <><XCircle size={18} /> Not quite — check the test details below</>
-                )}
+              <div className="feedback-title">
+                {gradeReport.passed ? 'Passed' : 'Failed'}
               </div>
-              <div style={{ fontSize: '0.86rem', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div>
-                  <strong>Visible dataset:</strong>{' '}
-                  {gradeReport.visible.match ? 'Passed' : `Failed — ${gradeReport.visible.reason}`}
-                </div>
-                <div>
-                  <strong>Hidden edge-case dataset:</strong>{' '}
-                  {gradeReport.hidden.match ? 'Passed' : `Failed — ${gradeReport.hidden.reason}`}
-                </div>
+              <div style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div>Visible: {gradeReport.visible.match ? 'Passed' : gradeReport.visible.reason}</div>
+                <div>Hidden: {gradeReport.hidden.match ? 'Passed' : gradeReport.hidden.reason}</div>
               </div>
               {gradeReport.visible.table && !gradeReport.visible.match && (
-                <div style={{ marginTop: 10 }}>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700 }}>Your output:</div>
+                <div style={{ marginTop: 8 }}>
+                  <div style={{ fontSize: 12, fontWeight: 600 }}>Output</div>
                   <ResultTable table={gradeReport.visible.table} />
                 </div>
               )}
               {gradeReport.visible.expected && !gradeReport.visible.match && (
-                <div style={{ marginTop: 10 }}>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700 }}>Expected output:</div>
+                <div style={{ marginTop: 8 }}>
+                  <div style={{ fontSize: 12, fontWeight: 600 }}>Expected</div>
                   <ResultTable table={gradeReport.visible.expected} />
                 </div>
               )}
               {gradeReport.passed && (
-                <p style={{ margin: '10px 0 0', fontSize: '0.88rem' }}>
+                <p style={{ margin: '8px 0 0', fontSize: 13 }}>
                   <MathText text={problem.explanation} />
                 </p>
               )}

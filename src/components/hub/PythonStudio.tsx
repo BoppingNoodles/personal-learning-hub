@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Lightbulb, Loader2, Play, RotateCcw, Send, XCircle } from 'lucide-react';
 import type { DifficultyLevel, HubState, PythonCategory, RoleTag } from '../../types/hub';
 import { PYTHON_PROBLEMS } from '../../data/python/problems';
 import { gradePythonProblem, runPythonCode, type PythonRunReport } from '../../lib/pythonRunner';
@@ -63,7 +62,7 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
     setRunning(true);
     setReport(null);
     setStdoutOnly(null);
-    setStatusMsg('Running Python...');
+    setStatusMsg('Running...');
     const res = await runPythonCode(
       code,
       { pandas: problem.needsPandas, numpy: problem.needsNumpy },
@@ -78,7 +77,7 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
     setRunning(true);
     setStdoutOnly(null);
     setReport(null);
-    setStatusMsg('Running unit tests...');
+    setStatusMsg('Testing...');
     const res = await gradePythonProblem(problem, code, (m) => setStatusMsg(m));
     setRunning(false);
     setStatusMsg(null);
@@ -110,29 +109,24 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
 
   return (
     <div className="stage-inner">
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, marginBottom: 18 }}>
-        <div>
-          <h1 className="display-title">Python &amp; Pandas Lab</h1>
-          <p className="page-lead" style={{ marginTop: 6 }}>
-            Pure Python, Pandas wrangling, and DS/Stats functions graded with real Pyodide (WebAssembly Python) directly in your browser. Runtime downloads lazily on your first run (~10 MB, cached).
-          </p>
-        </div>
-        <span className="tag tag-accent" style={{ fontFamily: 'var(--font-mono)' }}>
-          {solvedCount}/{PYTHON_PROBLEMS.length} solved
+      <div className="page-header">
+        <h1 className="page-title">Python</h1>
+        <span className="muted" style={{ fontSize: 13 }}>
+          {solvedCount === 0 ? 'Not started' : `${solvedCount}/${PYTHON_PROBLEMS.length} solved`}
         </span>
       </div>
 
       <div className="studio-layout">
-        <aside className="studio-list-panel" aria-label="Python problem list">
+        <aside className="studio-list-panel" aria-label="Python problems">
           <div className="studio-filters">
             <select
               className="studio-filter-select"
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value as 'All' | PythonCategory)}
-              aria-label="Filter by category"
+              aria-label="Category"
             >
               <option value="All">All categories</option>
-              <option value="Python">Pure Python</option>
+              <option value="Python">Python</option>
               <option value="Pandas">Pandas</option>
               <option value="Stats / ML">Stats / ML</option>
             </select>
@@ -141,7 +135,7 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
                 className="studio-filter-select"
                 value={diffFilter}
                 onChange={(e) => setDiffFilter(e.target.value as 'All' | DifficultyLevel)}
-                aria-label="Filter by difficulty"
+                aria-label="Level"
               >
                 <option value="All">All levels</option>
                 <option value="Easy">Easy</option>
@@ -151,7 +145,7 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
                 className="studio-filter-select"
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value as 'All' | RoleTag)}
-                aria-label="Filter by role"
+                aria-label="Role"
               >
                 <option value="All">All roles</option>
                 <option value="Shared">Shared</option>
@@ -173,12 +167,11 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
                 >
                   <div className="studio-item-title">
                     <span>{p.title}</span>
-                    {solved && <CheckCircle2 size={14} color="var(--ok)" style={{ flexShrink: 0 }} />}
+                    {solved && <span className="solved-mark">Done</span>}
                   </div>
                   <div className="studio-item-meta">
-                    <span className={`diff-${p.difficulty.toLowerCase()}`}>{p.difficulty}</span>
+                    <span>{p.difficulty}</span>
                     <span>{p.category}</span>
-                    <span>{p.role}</span>
                   </div>
                 </button>
               );
@@ -186,61 +179,57 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
           </div>
         </aside>
 
-        <section className="quiz-sheet" style={{ padding: '22px 24px' }}>
+        <section className="quiz-sheet">
           <div className="quiz-meta-row">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-              <span className="tag"><span className={`diff-${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span></span>
-              <span className="tag tag-accent">{problem.category}</span>
-              <span className="tag tag-gold">{problem.role}</span>
-              {problem.needsPandas && <span className="tag">pandas</span>}
-              {problem.needsNumpy && <span className="tag">numpy</span>}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+              <span className="label">{problem.difficulty}</span>
+              <span className="label">{problem.category}</span>
+              <span className="label">{problem.role}</span>
             </div>
-            {hubState.pythonSolved[problem.id] && (
-              <span className="tag tag-ok"><CheckCircle2 size={13} /> Solved</span>
-            )}
+            {hubState.pythonSolved[problem.id] && <span className="label label-ok">Solved</span>}
           </div>
 
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', margin: '0 0 8px' }}>{problem.title}</h2>
-          <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem', lineHeight: 1.6, margin: '0 0 14px' }}>
+          <h2 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 6px' }}>{problem.title}</h2>
+          <p style={{ fontSize: 14, lineHeight: 1.55, margin: '0 0 12px' }}>
             <MathText text={problem.prompt} />
           </p>
 
-          <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 6 }}>
-            Python 3 editor (Tab inserts 4 spaces · Ctrl+Enter submits tests)
-          </label>
           <textarea
             className="code-editor"
-            style={{ minHeight: 240 }}
+            style={{ minHeight: 230 }}
             value={code}
             onChange={(e) => updateCode(e.target.value)}
             onKeyDown={handleKeyDown}
             spellCheck={false}
-            aria-label="Python code editor"
+            aria-label="Python code"
           />
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12, alignItems: 'center' }}>
-            <button className="btn btn-sm" onClick={() => void handleRun()} disabled={running}>
-              {running ? <Loader2 size={14} /> : <Play size={14} />} Run code
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' }}>
+            <button type="button" className="btn btn-sm" onClick={() => void handleRun()} disabled={running}>
+              Run
             </button>
-            <button className="btn btn-primary btn-sm" onClick={() => void handleSubmit()} disabled={running}>
-              {running ? <Loader2 size={14} /> : <Send size={14} />} Run tests &amp; grade
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => void handleSubmit()} disabled={running}>
+              Submit
             </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => setShowHint((h) => !h)}>
-              <Lightbulb size={14} /> {showHint ? 'Hide hint' : 'Hint'}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowHint((h) => !h)}>
+              {showHint ? 'Hide hint' : 'Hint'}
             </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => setShowSolution((s) => !s)}>
-              {showSolution ? 'Hide solution' : 'Show solution'}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowSolution((s) => !s)}>
+              {showSolution ? 'Hide solution' : 'Solution'}
             </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => { updateCode(problem.starterCode); setStdoutOnly(null); setReport(null); }}>
-              <RotateCcw size={14} /> Reset
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                updateCode(problem.starterCode);
+                setStdoutOnly(null);
+                setReport(null);
+              }}
+            >
+              Reset
             </button>
+            {statusMsg && <span className="muted" style={{ fontSize: 12.5 }}>{statusMsg}</span>}
           </div>
-
-          {statusMsg && (
-            <div style={{ marginTop: 10, fontSize: '0.82rem', color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>
-              {statusMsg}
-            </div>
-          )}
 
           {showHint && (
             <div className="hint-box">
@@ -249,58 +238,54 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
           )}
 
           {showSolution && (
-            <div className="callout" style={{ marginTop: 14 }}>
-              <div className="callout-title">Reference Python solution</div>
+            <div className="callout" style={{ marginTop: 12 }}>
+              <div className="callout-title">Solution</div>
               <pre className="code-pre">{problem.solutionCode}</pre>
-              <p style={{ margin: '10px 0 0', fontSize: '0.88rem', color: 'var(--ink-soft)' }}>
+              <p className="muted" style={{ margin: '8px 0 0', fontSize: 13 }}>
                 <MathText text={problem.explanation} />
               </p>
             </div>
           )}
 
           {stdoutOnly && (
-            <div className="callout" style={{ marginTop: 14, background: stdoutOnly.ok ? 'var(--surface-tint)' : 'var(--err-soft)', borderColor: stdoutOnly.ok ? 'var(--grid-strong)' : 'var(--err-border)' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: stdoutOnly.ok ? 'var(--ink)' : 'var(--err)' }}>
-                {stdoutOnly.ok ? 'Executed successfully' : 'Python error'}
+            <div className={stdoutOnly.ok ? 'callout' : 'feedback-panel err'} style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: stdoutOnly.ok ? 'var(--text)' : 'var(--err)' }}>
+                {stdoutOnly.ok ? 'Output' : 'Error'}
               </div>
               {stdoutOnly.stdout && <pre className="code-pre">{stdoutOnly.stdout}</pre>}
               {stdoutOnly.error && <pre className="code-pre" style={{ color: 'var(--err)' }}>{stdoutOnly.error}</pre>}
               {stdoutOnly.ok && !stdoutOnly.stdout && (
-                <div style={{ marginTop: 6, fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                  No printed output — click “Run tests &amp; grade” to test your function!
-                </div>
+                <div className="muted" style={{ marginTop: 4, fontSize: 12.5 }}>No output</div>
               )}
             </div>
           )}
 
           {report && (
             <div className={`feedback-panel ${report.allPassed ? 'ok' : 'err'}`}>
-              <div className="feedback-title" style={{ color: report.allPassed ? 'var(--ok)' : 'var(--err)' }}>
-                {report.allPassed ? (
-                  <><CheckCircle2 size={18} /> All {report.tests.length} test cases passed!</>
-                ) : (
-                  <><XCircle size={18} /> {report.error ? 'Error while running code' : 'Some tests failed'}</>
-                )}
+              <div className="feedback-title">
+                {report.allPassed ? 'Passed' : 'Failed'}
               </div>
               {report.error && <pre className="code-pre" style={{ color: 'var(--err)' }}>{report.error}</pre>}
               {report.stdout && <pre className="code-pre">{report.stdout}</pre>}
               {report.tests.length > 0 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 6 }}>
                   {report.tests.map((t, i) => (
-                    <div key={i} style={{ fontSize: '0.86rem', display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                      {t.passed ? <CheckCircle2 size={16} color="var(--ok)" style={{ flexShrink: 0, marginTop: 2 }} /> : <XCircle size={16} color="var(--err)" style={{ flexShrink: 0, marginTop: 2 }} />}
-                      <div>
-                        <strong>{t.name}</strong>
-                        {!t.passed && t.error && (
-                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--err)' }}>{t.error}</div>
-                        )}
-                      </div>
+                    <div key={i} style={{ fontSize: 13 }}>
+                      <span style={{ color: t.passed ? 'var(--ok)' : 'var(--err)', fontWeight: 600, marginRight: 6 }}>
+                        {t.passed ? 'PASS' : 'FAIL'}
+                      </span>
+                      <span>{t.name}</span>
+                      {!t.passed && t.error && (
+                        <div className="muted" style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>
+                          {t.error}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
               )}
               {report.allPassed && (
-                <p style={{ margin: '10px 0 0', fontSize: '0.88rem' }}>
+                <p style={{ margin: '8px 0 0', fontSize: 13 }}>
                   <MathText text={problem.explanation} />
                 </p>
               )}
