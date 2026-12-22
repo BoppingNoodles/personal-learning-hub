@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Clock, ExternalLink, RefreshCw, XCircle } from 'lucide-react';
 import type { ExamMode, Problem, ProgressState } from '../types';
 import { generateExam, getExamMeta } from '../generators';
 import { getModuleById } from '../data/modules';
@@ -102,41 +101,48 @@ export const ExamRunner: React.FC<Props> = ({ progress, onUpdateProgress, onOpen
     const modes: ExamMode[] = ['final', 'midterm1', 'midterm2', 'weakspots'];
     return (
       <div className="stage-inner">
-        <h1 className="display-title">Cumulative exams</h1>
-        <p className="page-lead">
-          Freshly generated practice exams modeled on UC Berkeley Stat 134 past midterms and finals. Retake any blueprint as many times as you like — numbers and scenarios regenerate every run.
-        </p>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 18 }}>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.88rem', cursor: 'pointer' }}>
+        <div className="page-header">
+          <h1 className="page-title">Exams</h1>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' }}>
             <input type="checkbox" checked={timed} onChange={(e) => setTimed(e.target.checked)} />
-            Track elapsed timer (optional)
+            Timer
           </label>
         </div>
 
-        <div className="exam-grid">
+        <div className="row-list">
           {modes.map((m) => {
             const meta = getExamMeta(m);
             return (
-              <div key={m} className="exam-card">
-                <div style={{ marginBottom: 8 }}>
-                  <span className={`tag ${m === 'final' ? 'tag-accent' : m === 'weakspots' ? 'tag-gold' : ''}`}>
-                    {meta.count} problems · ~{meta.minutes} min
-                  </span>
+              <div key={m} className="row-item row-item-clickable" onClick={() => startExam(m)}>
+                <div>
+                  <div style={{ fontWeight: 500, fontSize: 14 }}>{meta.title}</div>
+                  <div className="row-meta">{meta.subtitle}</div>
                 </div>
-                <h3>{meta.title}</h3>
-                <p>{meta.subtitle}</p>
-                <button className={`btn ${m === 'final' ? 'btn-primary' : ''}`} onClick={() => startExam(m)}>
-                  Start exam
-                </button>
+                <span className="muted" style={{ fontSize: 12.5 }}>
+                  {meta.count} problems · {meta.minutes} min
+                </span>
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${m === 'final' ? 'btn-primary' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      startExam(m);
+                    }}
+                  >
+                    Start
+                  </button>
+                </div>
               </div>
             );
           })}
         </div>
 
         {progress.examHistory.length > 0 && (
-          <section style={{ marginTop: 28 }}>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', marginBottom: 10 }}>Recent attempts</h2>
+          <section style={{ marginTop: 24 }}>
+            <div className="section-head" style={{ marginTop: 0 }}>
+              <h2 className="section-title">History</h2>
+            </div>
             <div className="data-table-wrap">
               <table className="data-table">
                 <thead>
@@ -150,12 +156,10 @@ export const ExamRunner: React.FC<Props> = ({ progress, onUpdateProgress, onOpen
                 <tbody>
                   {progress.examHistory.map((rec) => (
                     <tr key={rec.id}>
-                      <td style={{ fontFamily: 'var(--font-mono)' }}>{rec.dateIso}</td>
+                      <td>{rec.dateIso}</td>
                       <td>{getExamMeta(rec.mode).title}</td>
-                      <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
-                        {rec.score}/{rec.total} ({Math.round((rec.score / rec.total) * 100)}%)
-                      </td>
-                      <td style={{ fontFamily: 'var(--font-mono)' }}>{formatTimer(rec.durationSec)}</td>
+                      <td>{rec.score}/{rec.total} ({Math.round((rec.score / rec.total) * 100)}%)</td>
+                      <td>{formatTimer(rec.durationSec)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -164,28 +168,19 @@ export const ExamRunner: React.FC<Props> = ({ progress, onUpdateProgress, onOpen
           </section>
         )}
 
-        <section style={{ marginTop: 34 }}>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', marginBottom: 8 }}>
-            Real UC Berkeley past exams &amp; sources
-          </h2>
-          <p style={{ fontSize: '0.9rem', color: 'var(--ink-muted)', marginTop: 0 }}>
-            Once your cumulative mock score feels solid, test yourself on authentic PDF exams from past Berkeley semesters:
-          </p>
-          <div className="data-table-wrap">
-            <table className="data-table">
-              <tbody>
-                {EXAM_ARCHIVE_LINKS.map((l) => (
-                  <tr key={l.url}>
-                    <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
-                      <a href={l.url} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                        {l.title} <ExternalLink size={13} />
-                      </a>
-                    </td>
-                    <td style={{ color: 'var(--ink-soft)' }}>{l.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <section style={{ marginTop: 24 }}>
+          <div className="section-head" style={{ marginTop: 0 }}>
+            <h2 className="section-title">Past exam archives</h2>
+          </div>
+          <div className="row-list">
+            {EXAM_ARCHIVE_LINKS.map((l) => (
+              <div key={l.url} className="row-item row-item-2col">
+                <a href={l.url} target="_blank" rel="noreferrer" style={{ fontSize: 13.5 }}>
+                  {l.title}
+                </a>
+                <span className="muted" style={{ fontSize: 12.5 }}>External</span>
+              </div>
+            ))}
           </div>
         </section>
       </div>
@@ -202,57 +197,47 @@ export const ExamRunner: React.FC<Props> = ({ progress, onUpdateProgress, onOpen
 
   return (
     <div className="stage-inner">
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+      <div className="page-header">
         <div>
-          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.65rem', margin: 0 }}>{meta.title}</h1>
-          <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-            {answeredCount}/{problems.length} answered
-          </div>
+          <h1 className="page-title">{meta.title}</h1>
+          <p className="page-sub">{answeredCount}/{problems.length} answered</p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {timed && !graded && (
-            <span className="tag" style={{ fontFamily: 'var(--font-mono)' }}>
-              <Clock size={13} /> {formatTimer(elapsed)}
-            </span>
+            <span className="label" style={{ fontFamily: 'var(--font-mono)' }}>{formatTimer(elapsed)}</span>
           )}
-          <button className="btn btn-ghost btn-sm" onClick={() => setActiveMode(null)}>
-            Exit exam
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setActiveMode(null)}>
+            Exit
           </button>
           {!graded ? (
-            <button className="btn btn-primary btn-sm" onClick={gradeExam}>
-              Grade exam
+            <button type="button" className="btn btn-primary btn-sm" onClick={gradeExam}>
+              Grade
             </button>
           ) : (
-            <button className="btn btn-primary btn-sm" onClick={() => startExam(activeMode)}>
-              <RefreshCw size={14} /> New version
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => startExam(activeMode)}>
+              New exam
             </button>
           )}
         </div>
       </div>
 
       {graded && (
-        <div className="callout" style={{ background: 'var(--surface)', borderColor: 'var(--grid-strong)', marginBottom: 20 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-            <div>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 700 }}>
-                Score: {graded.score} / {problems.length} ({Math.round((graded.score / problems.length) * 100)}%)
-              </div>
-              <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-                Results have updated your subskill mastery map automatically. Click any question below to inspect its worked solution.
-              </div>
-            </div>
+        <div className="panel" style={{ marginBottom: 14 }}>
+          <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 8 }}>
+            Score: {graded.score}/{problems.length} ({Math.round((graded.score / problems.length) * 100)}%)
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {Object.entries(graded.byModule).map(([modId, stat]) => {
               const mod = getModuleById(modId);
               const allGood = stat.ok === stat.total;
               return (
                 <button
                   key={modId}
-                  className={`btn btn-sm`}
+                  type="button"
+                  className="btn btn-sm"
                   style={{
-                    background: allGood ? 'var(--ok-soft)' : 'var(--err-soft)',
                     borderColor: allGood ? 'var(--ok-border)' : 'var(--err-border)',
+                    color: allGood ? 'var(--ok)' : 'var(--err)',
                   }}
                   onClick={() => onOpenModule(modId, 'quiz')}
                 >
@@ -273,7 +258,7 @@ export const ExamRunner: React.FC<Props> = ({ progress, onUpdateProgress, onOpen
           else if (graded) cls += graded.results[p.id] ? ' graded-ok' : ' graded-err';
           else if (answered) cls += ' answered';
           return (
-            <button key={p.id} className={cls} onClick={() => setIdx(i)}>
+            <button key={p.id} type="button" className={cls} onClick={() => setIdx(i)}>
               {i + 1}
             </button>
           );
@@ -282,14 +267,14 @@ export const ExamRunner: React.FC<Props> = ({ progress, onUpdateProgress, onOpen
 
       <div className="quiz-sheet">
         <div className="quiz-meta-row">
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <span className="tag tag-accent">Problem {idx + 1} of {problems.length}</span>
-            <span className="tag">{getModuleById(current.moduleId)?.shortTitle}</span>
-            <span className="tag tag-gold">{current.examTag}</span>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <span className="label">{idx + 1}/{problems.length}</span>
+            <span className="label">{getModuleById(current.moduleId)?.shortTitle}</span>
+            <span className="label">{current.examTag}</span>
           </div>
           {graded && (
-            <span className={`tag ${graded.results[current.id] ? 'tag-ok' : ''}`} style={!graded.results[current.id] ? { background: 'var(--err-soft)', color: 'var(--err)', borderColor: 'var(--err-border)' } : undefined}>
-              {graded.results[current.id] ? <><CheckCircle2 size={13} /> Correct</> : <><XCircle size={13} /> Missed</>}
+            <span className={`label ${graded.results[current.id] ? 'label-ok' : 'label-err'}`}>
+              {graded.results[current.id] ? 'Correct' : 'Incorrect'}
             </span>
           )}
         </div>
@@ -331,26 +316,23 @@ export const ExamRunner: React.FC<Props> = ({ progress, onUpdateProgress, onOpen
               className="numeric-input"
               disabled={!!graded}
               value={draft.numeric ?? ''}
-              placeholder="e.g. 3/8, 1 - e^-2, Phi(1.2)"
+              placeholder="3/8, 1-e^-2, Phi(1.2)"
               onChange={(e) => setDrafts((prev) => ({ ...prev, [current.id]: { numeric: e.target.value } }))}
             />
-            {current.formatNote && (
-              <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>{current.formatNote}</span>
-            )}
           </div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18 }}>
-          <button className="btn btn-sm" disabled={idx === 0} onClick={() => setIdx((i) => i - 1)}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14 }}>
+          <button type="button" className="btn btn-sm" disabled={idx === 0} onClick={() => setIdx((i) => i - 1)}>
             Previous
           </button>
           {idx < problems.length - 1 ? (
-            <button className="btn btn-primary btn-sm" onClick={() => setIdx((i) => i + 1)}>
-              Next problem
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setIdx((i) => i + 1)}>
+              Next
             </button>
           ) : !graded ? (
-            <button className="btn btn-primary btn-sm" onClick={gradeExam}>
-              Submit &amp; grade exam
+            <button type="button" className="btn btn-primary btn-sm" onClick={gradeExam}>
+              Grade
             </button>
           ) : (
             <span />
@@ -359,11 +341,11 @@ export const ExamRunner: React.FC<Props> = ({ progress, onUpdateProgress, onOpen
 
         {graded && (
           <div className={`feedback-panel ${graded.results[current.id] ? 'ok' : 'err'}`}>
-            <div style={{ fontSize: '0.92rem', marginBottom: 8 }}>
+            <div style={{ fontSize: 13.5, marginBottom: 6 }}>
               <strong>Answer:</strong> <AnswerText text={current.answerDisplay} />
               {current.kind === 'numeric' && (
-                <span style={{ marginLeft: 10, fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                  (exact: {fmt(current.correctValue, 4)})
+                <span className="muted" style={{ marginLeft: 8, fontFamily: 'var(--font-mono)', fontSize: 12 }}>
+                  ({fmt(current.correctValue, 4)})
                 </span>
               )}
             </div>

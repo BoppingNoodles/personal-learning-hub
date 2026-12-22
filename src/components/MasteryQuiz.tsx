@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BookMarked, CheckCircle2, Lightbulb, RefreshCw, Target, XCircle } from 'lucide-react';
 import type { ModuleMeta, Problem, ProgressState } from '../types';
 import { MODULE_FORMULAS } from '../data/formulas';
 import {
@@ -64,7 +63,6 @@ export const MasteryQuiz: React.FC<Props> = ({
   const formulas = MODULE_FORMULAS[module.id] ?? [];
 
   const [lockedSubskillId, setLockedSubskillId] = useState<string | null>(null);
-  const [lastSubskillId, setLastSubskillId] = useState<string | null>(null);
   const [problem, setProblem] = useState<Problem>(() => {
     const pick = pickNextSubskill(progress, module.subskills.map((s) => s.id), null);
     const p = getSubskillProgress(progress, pick.subskillId);
@@ -85,10 +83,8 @@ export const MasteryQuiz: React.FC<Props> = ({
 
   const moduleMastery = useMemo(() => getModuleMastery(progress, module), [progress, module]);
 
-  // Reset cleanly when navigating to a different module
   useEffect(() => {
     setLockedSubskillId(null);
-    setLastSubskillId(null);
     const pick = pickNextSubskill(progress, module.subskills.map((s) => s.id), null);
     const p = getSubskillProgress(progress, pick.subskillId);
     setProblem(generateProblemForSubskill(pick.subskillId, pick.targetDifficulty, p.recentTemplateIds));
@@ -126,7 +122,6 @@ export const MasteryQuiz: React.FC<Props> = ({
         nextDiff = pick.targetDifficulty;
       }
       const sp = getSubskillProgress(latestProgress, nextSubId);
-      setLastSubskillId(problem.subskillId);
       setProblem(generateProblemForSubskill(nextSubId, nextDiff, sp.recentTemplateIds));
       setSelectedChoice(null);
       setNumericInput('');
@@ -168,7 +163,6 @@ export const MasteryQuiz: React.FC<Props> = ({
     setSubmitted({ isCorrect, enteredValue, chosenId, wasHinted: hintOpen });
   }, [submitted, loadNext, progress, problem, selectedChoice, numericInput, hintOpen, module.id, onUpdateProgress]);
 
-  // Keyboard shortcuts for fast drilling
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
@@ -196,62 +190,49 @@ export const MasteryQuiz: React.FC<Props> = ({
 
   const currentSubMeta = module.subskills.find((s) => s.id === problem.subskillId);
   const diffLabel =
-    problem.difficulty === 1 ? 'Foundation' : problem.difficulty === 2 ? 'Midterm level' : 'Exam stretch';
+    problem.difficulty === 1 ? 'Foundation' : problem.difficulty === 2 ? 'Midterm' : 'Final';
 
   return (
     <div>
       {moduleMastery.isMastered && (
         <div
-          className="callout"
+          className="feedback-panel ok"
           style={{
-            background: 'var(--ok-soft)',
-            borderColor: 'var(--ok-border)',
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: 12,
+            gap: 10,
             marginTop: 0,
+            marginBottom: 12,
           }}
         >
-          <div>
-            <div className="callout-title" style={{ color: 'var(--ok)', marginBottom: 2 }}>
-              <CheckCircle2 size={17} /> Module mastered
-            </div>
-            <div>
-              Every subskill in {module.title} reached mastery. Keep drilling fresh variants for retention, or move to the next 2-day module.
-            </div>
-          </div>
+          <span>Module mastered.</span>
           {onGoNextModule && (
-            <button className="btn btn-primary btn-sm" onClick={onGoNextModule}>
-              Next module <ArrowRight size={15} />
+            <button type="button" className="btn btn-primary btn-sm" onClick={onGoNextModule}>
+              Next module
             </button>
           )}
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
-        <div style={{ fontSize: '0.86rem', color: 'var(--ink-soft)', fontWeight: 600 }}>
-          Mastery map ({moduleMastery.masteredCount}/{moduleMastery.totalCount} subskills mastered — click one to focus)
-        </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+        <span className="muted" style={{ fontSize: 12.5 }}>Subskills (click to focus)</span>
+        <div style={{ display: 'flex', gap: 8 }}>
           {lockedSubskillId && (
             <button
+              type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => {
                 setLockedSubskillId(null);
                 loadNext(progress, null);
               }}
             >
-              Back to adaptive mix
+              All subskills
             </button>
           )}
-          <button
-            type="button"
-            className={`btn btn-sm ${showFormulas ? 'btn-active-tint' : ''}`}
-            onClick={toggleFormulas}
-          >
-            <BookMarked size={14} /> {showFormulas ? 'Hide formulas' : 'Show formulas'}
+          <button type="button" className="btn btn-sm" onClick={toggleFormulas}>
+            {showFormulas ? 'Hide formulas' : 'Formulas'}
           </button>
         </div>
       </div>
@@ -272,27 +253,28 @@ export const MasteryQuiz: React.FC<Props> = ({
                 loadNext(progress, nextLock);
               }}
               className={`subskill-item ${mastered ? 'mastered' : ''} ${isCurrent ? 'current' : ''}`}
-              style={{ textAlign: 'left', cursor: 'pointer' }}
             >
               <div className="subskill-top">
                 <span>{s.title}</span>
-                {mastered ? (
-                  <CheckCircle2 size={15} color="var(--ok)" />
-                ) : isLocked ? (
-                  <Target size={14} color="var(--accent)" />
-                ) : null}
+                {mastered && <span className="solved-mark">Mastered</span>}
               </div>
-              <div className="mini-bar">
-                <span
-                  style={{
-                    width: `${sp.score}%`,
-                    background: mastered ? 'var(--ok)' : 'var(--accent)',
-                  }}
-                />
-              </div>
-              <div className="subskill-meta">
-                {sp.score}% · {sp.correct}/{sp.attempts} · streak {sp.streak}
-              </div>
+              {sp.attempts === 0 ? (
+                <div className="subskill-meta">Not started</div>
+              ) : (
+                <>
+                  <div className="prog-track" style={{ marginTop: 5 }}>
+                    <span
+                      style={{
+                        width: `${sp.score}%`,
+                        background: mastered ? 'var(--ok)' : 'var(--accent)',
+                      }}
+                    />
+                  </div>
+                  <div className="subskill-meta">
+                    {sp.score}% · {sp.correct}/{sp.attempts} · streak {sp.streak}
+                  </div>
+                </>
+              )}
             </button>
           );
         })}
@@ -300,155 +282,146 @@ export const MasteryQuiz: React.FC<Props> = ({
 
       <div className={`quiz-with-formulas ${showFormulas ? '' : 'no-rail'}`}>
         <div className="quiz-sheet">
-        <div className="quiz-meta-row">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-            <span className="tag tag-accent">{currentSubMeta?.title ?? 'Practice'}</span>
-            <span className="tag">{diffLabel}</span>
-            <span className="tag tag-gold">{problem.examTag}</span>
+          <div className="quiz-meta-row">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+              <span className="label">{currentSubMeta?.title ?? 'Practice'}</span>
+              <span className="label">{diffLabel}</span>
+              <span className="label">{problem.examTag}</span>
+            </div>
+            <span className="muted" style={{ fontSize: 12 }}>
+              #{sessionCount + (submitted ? 0 : 1)}
+            </span>
           </div>
-          <div style={{ fontSize: '0.8rem', fontFamily: 'var(--font-mono)', color: 'var(--ink-muted)' }}>
-            Session #{sessionCount + (submitted ? 0 : 1)} {lastSubskillId && !submitted ? '· fresh variant' : ''}
+
+          <div className="quiz-prompt">
+            <MathText text={problem.prompt} />
+            {problem.table && <JointTableView data={problem.table} />}
           </div>
-        </div>
 
-        <div className="quiz-prompt">
-          <MathText text={problem.prompt} />
-          {problem.table && <JointTableView data={problem.table} />}
-        </div>
-
-        {problem.kind === 'mcq' ? (
-          <div className="choices-list">
-            {problem.choices.map((c) => {
-              const isSelected = selectedChoice === c.id;
-              let cls = 'choice-btn';
-              if (submitted) {
-                if (c.id === problem.correctChoiceId) cls += ' correct';
-                else if (isSelected && !submitted.isCorrect) cls += ' wrong';
-              } else if (isSelected) {
-                cls += ' selected';
-              }
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  className={cls}
+          {problem.kind === 'mcq' ? (
+            <div className="choices-list">
+              {problem.choices.map((c) => {
+                const isSelected = selectedChoice === c.id;
+                let cls = 'choice-btn';
+                if (submitted) {
+                  if (c.id === problem.correctChoiceId) cls += ' correct';
+                  else if (isSelected && !submitted.isCorrect) cls += ' wrong';
+                } else if (isSelected) {
+                  cls += ' selected';
+                }
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={cls}
+                    disabled={!!submitted}
+                    onClick={() => setSelectedChoice(c.id)}
+                  >
+                    <span className="choice-key">{c.id}</span>
+                    <span>
+                      <MathText text={c.text} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div>
+              <div className="numeric-row">
+                <input
+                  type="text"
+                  className="numeric-input"
+                  placeholder={problem.placeholder ?? '3/8, 1-e^-2, Phi(1.5)'}
+                  value={numericInput}
                   disabled={!!submitted}
-                  onClick={() => setSelectedChoice(c.id)}
-                >
-                  <span className="choice-key">{c.id}</span>
-                  <span>
-                    <MathText text={c.text} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div>
-            <div className="numeric-row">
-              <input
-                type="text"
-                className="numeric-input"
-                placeholder={problem.placeholder ?? 'e.g. 3/8, 1-e^-2, Phi(1.5)'}
-                value={numericInput}
-                disabled={!!submitted}
-                onChange={(e) => {
-                  setNumericInput(e.target.value);
-                  if (parseError) setParseError(null);
-                }}
-                aria-label="Numeric or math expression answer"
-              />
-              {livePreview !== null && (
-                <span className="numeric-preview">= {fmt(livePreview, 5)}</span>
+                  onChange={(e) => {
+                    setNumericInput(e.target.value);
+                    if (parseError) setParseError(null);
+                  }}
+                  aria-label="Answer"
+                />
+                {livePreview !== null && (
+                  <span className="numeric-preview">= {fmt(livePreview, 5)}</span>
+                )}
+              </div>
+              {problem.formatNote && (
+                <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
+                  {problem.formatNote}
+                </div>
+              )}
+              {parseError && (
+                <div style={{ fontSize: 12.5, color: 'var(--err)', marginBottom: 8 }}>
+                  {parseError}
+                </div>
               )}
             </div>
-            {problem.formatNote && (
-              <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', marginBottom: 6 }}>
-                {problem.formatNote}
-              </div>
-            )}
-            {parseError && (
-              <div style={{ fontSize: '0.84rem', color: 'var(--err)', marginBottom: 8 }}>
-                {parseError}
-              </div>
+          )}
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 12 }}>
+            {!submitted ? (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={handleCheck}
+                  disabled={problem.kind === 'mcq' ? !selectedChoice : !numericInput.trim()}
+                >
+                  Check
+                </button>
+                <button type="button" className="btn btn-sm" onClick={() => setHintOpen((h) => !h)}>
+                  {hintOpen ? 'Hide hint' : 'Hint'}
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => loadNext(progress)}>
+                  Skip
+                </button>
+              </>
+            ) : (
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => loadNext(progress)}>
+                Next
+              </button>
             )}
           </div>
-        )}
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 16 }}>
-          {!submitted ? (
-            <>
-              <button
-                className="btn btn-primary"
-                onClick={handleCheck}
-                disabled={problem.kind === 'mcq' ? !selectedChoice : !numericInput.trim()}
-              >
-                Check answer
-              </button>
-              <button className="btn btn-sm" onClick={() => setHintOpen((h) => !h)}>
-                <Lightbulb size={15} /> {hintOpen ? 'Hide hint' : 'Reveal hint'}
-              </button>
-              <button
-                className="btn btn-ghost btn-sm"
-                onClick={() => loadNext(progress)}
-                title="Skip and generate a different problem"
-              >
-                <RefreshCw size={14} /> Fresh variant
-              </button>
-            </>
-          ) : (
-            <button className="btn btn-primary" onClick={() => loadNext(progress)}>
-              Next problem <ArrowRight size={15} />
-            </button>
+          {hintOpen && !submitted && (
+            <div className="hint-box">
+              <MathText text={problem.hint} />
+            </div>
+          )}
+
+          {submitted && (
+            <div className={`feedback-panel ${submitted.isCorrect ? 'ok' : 'err'}`}>
+              <div className="feedback-title">
+                {submitted.isCorrect ? (submitted.wasHinted ? 'Correct (hint used)' : 'Correct') : 'Incorrect'}
+              </div>
+              <div style={{ fontSize: 13.5, marginBottom: 8 }}>
+                <strong>Answer:</strong> <AnswerText text={problem.answerDisplay} />
+                {problem.kind === 'numeric' && submitted.enteredValue !== undefined && !submitted.isCorrect && (
+                  <span className="muted" style={{ marginLeft: 8, fontFamily: 'var(--font-mono)', fontSize: 12 }}>
+                    ({fmt(submitted.enteredValue, 4)} vs {fmt(problem.correctValue, 4)})
+                  </span>
+                )}
+              </div>
+              <ol className="solution-steps">
+                {problem.solutionSteps.map((step, i) => (
+                  <li key={i}>
+                    <MathText text={step} />
+                  </li>
+                ))}
+              </ol>
+            </div>
           )}
         </div>
 
-        {hintOpen && !submitted && (
-          <div className="hint-box">
-            <strong>Hint (using a hint reduces mastery gain slightly):</strong>{' '}
-            <MathText text={problem.hint} />
-          </div>
-        )}
-
-        {submitted && (
-          <div className={`feedback-panel ${submitted.isCorrect ? 'ok' : 'err'}`}>
-            <div className="feedback-title" style={{ color: submitted.isCorrect ? 'var(--ok)' : 'var(--err)' }}>
-              {submitted.isCorrect ? (
-                <>
-                  <CheckCircle2 size={18} />
-                  {submitted.wasHinted ? 'Correct (with hint)' : 'Correct'}
-                </>
-              ) : (
-                <>
-                  <XCircle size={18} />
-                  Not quite — this subskill will return soon with fresh numbers
-                </>
-              )}
-            </div>
-            <div style={{ fontSize: '0.9rem', marginBottom: 10 }}>
-              <strong>Answer:</strong> <AnswerText text={problem.answerDisplay} />
-              {problem.kind === 'numeric' && submitted.enteredValue !== undefined && !submitted.isCorrect && (
-                <span style={{ color: 'var(--ink-muted)', marginLeft: 10, fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>
-                  (your value: {fmt(submitted.enteredValue, 4)}, exact: {fmt(problem.correctValue, 4)})
-                </span>
-              )}
-            </div>
-            <ol className="solution-steps">
-              {problem.solutionSteps.map((step, i) => (
-                <li key={i}>
-                  <MathText text={step} />
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
-      </div>
-
         {showFormulas && (
-          <aside className="formula-rail" aria-label="Chapter formula reference">
+          <aside className="formula-rail" aria-label="Formulas">
             <div className="formula-rail-head">
-              <span>{module.shortTitle} formulas</span>
-              <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '2px 7px' }} onClick={toggleFormulas}>
+              <span>Formulas</span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                style={{ padding: '2px 6px' }}
+                onClick={toggleFormulas}
+              >
                 Hide
               </button>
             </div>
@@ -467,16 +440,9 @@ export const MasteryQuiz: React.FC<Props> = ({
                 </div>
               ))}
             </div>
-            <div className="formula-rail-foot">
-              Use freely while learning — hide anytime to practice exam recall.
-            </div>
           </aside>
         )}
       </div>
-
-      <p style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', marginTop: 12 }}>
-        Mastery rule: reach at least 85% with 3+ correct answers and your last 2 attempts correct without hints.
-      </p>
     </div>
   );
 };

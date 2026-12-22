@@ -69,7 +69,7 @@ export const MgfLab: React.FC = () => {
       <div className="lab-header">
         <div>
           <h3 className="lab-title">MGF Curve &amp; Derivative at Zero</h3>
-          <p className="lab-desc">Every MGF passes through (0, 1). The gold tangent line’s slope at t = 0 is literally E[X], and its curvature encodes E[X²].</p>
+          <p className="lab-desc">Every MGF passes through (0, 1). The dashed amber tangent slope at t = 0 equals E[X].</p>
         </div>
         <div className="seg-group">
           <button className={`seg-btn ${family === 'exp' ? 'active' : ''}`} onClick={() => setFamily('exp')}>Exp(λ)</button>
@@ -90,20 +90,20 @@ export const MgfLab: React.FC = () => {
 
       <div className="lab-canvas-wrap">
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block', maxHeight: 250 }} role="img" aria-label="Moment generating function plot">
-          <line x1={pad.l} y1={yP(0)} x2={W - pad.r} y2={yP(0)} stroke="var(--grid-strong)" />
-          <line x1={xP(0)} y1={pad.t} x2={xP(0)} y2={H - pad.b} stroke="var(--ink-muted)" strokeDasharray="3,3" />
-          <path d={path} fill="none" stroke="var(--accent)" strokeWidth="2.5" />
-          <line x1={xP(tL)} y1={yP(1 + info.mean * tL)} x2={xP(tR)} y2={yP(1 + info.mean * tR)} stroke="var(--gold)" strokeWidth="2" strokeDasharray="5,4" />
-          <circle cx={xP(0)} cy={yP(1)} r="5" fill="var(--gold)" stroke="var(--surface)" strokeWidth="1.5" />
-          <text x={xP(0) + 8} y={yP(1) - 6} fontSize="11" fill="var(--ink)" fontFamily="var(--font-mono)">(0, 1)</text>
-          <text x={(pad.l + W - pad.r) / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">t</text>
+          <line x1={pad.l} y1={yP(0)} x2={W - pad.r} y2={yP(0)} stroke="var(--chart-axis)" />
+          <line x1={xP(0)} y1={pad.t} x2={xP(0)} y2={H - pad.b} stroke="var(--text-muted)" strokeDasharray="3,3" />
+          <path d={path} fill="none" stroke="var(--chart-a)" strokeWidth="2.5" />
+          <line x1={xP(tL)} y1={yP(1 + info.mean * tL)} x2={xP(tR)} y2={yP(1 + info.mean * tR)} stroke="var(--chart-b)" strokeWidth="2" strokeDasharray="5,4" />
+          <circle cx={xP(0)} cy={yP(1)} r="5" fill="var(--chart-b)" stroke="var(--bg)" strokeWidth="1.5" />
+          <text x={xP(0) + 8} y={yP(1) - 6} fontSize="11" fill="var(--text)" >(0, 1)</text>
+          <text x={(pad.l + W - pad.r) / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--text-muted)">t</text>
         </svg>
       </div>
 
       <div className="lab-stats">
         <div className="stat-pair"><span className="stat-k">Distribution</span><span className="stat-v">{info.label}</span></div>
-        <div className="stat-pair"><span className="stat-k">M′(0) = E[X]</span><span className="stat-v" style={{ color: 'var(--gold)' }}>{fmt(info.mean, 3)}</span></div>
-        <div className="stat-pair"><span className="stat-k">M″(0) = E[X²]</span><span className="stat-v" style={{ color: 'var(--accent)' }}>{fmt(info.ex2, 3)}</span></div>
+        <div className="stat-pair"><span className="stat-k">M′(0) = E[X]</span><span className="stat-v" style={{ color: 'var(--chart-b)' }}>{fmt(info.mean, 3)}</span></div>
+        <div className="stat-pair"><span className="stat-k">M″(0) = E[X²]</span><span className="stat-v" style={{ color: 'var(--chart-a)' }}>{fmt(info.ex2, 3)}</span></div>
       </div>
     </div>
   );
@@ -136,7 +136,7 @@ export const JointBvnLab: React.FC = () => {
       <div className="lab-header">
         <div>
           <h3 className="lab-title">Bivariate Normal &amp; Regression Line</h3>
-          <p className="lab-desc">Adjust correlation ρ and vertical slice x₀. Notice the conditional mean E[Y | X = x₀] = ρx₀ lies right on the gold regression line, with shrunk SD √(1 − ρ²).</p>
+          <p className="lab-desc">Adjust correlation ρ and slice x₀. The amber regression line tracks E[Y | X = x₀] = ρx₀.</p>
         </div>
       </div>
 
@@ -153,27 +153,27 @@ export const JointBvnLab: React.FC = () => {
 
       <div className="lab-canvas-wrap">
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block', maxHeight: 280 }} role="img" aria-label="Bivariate normal scatter">
-          <line x1={pad.l} y1={yP(0)} x2={W - pad.r} y2={yP(0)} stroke="var(--grid-strong)" />
-          <line x1={xP(0)} y1={pad.t} x2={xP(0)} y2={H - pad.b} stroke="var(--grid-strong)" />
-          <rect x={xP(x0 - 0.18)} y={pad.t} width={xP(x0 + 0.18) - xP(x0 - 0.18)} height={H - pad.t - pad.b} fill="var(--gold)" opacity="0.14" />
+          <line x1={pad.l} y1={yP(0)} x2={W - pad.r} y2={yP(0)} stroke="var(--chart-axis)" />
+          <line x1={xP(0)} y1={pad.t} x2={xP(0)} y2={H - pad.b} stroke="var(--chart-axis)" />
+          <rect x={xP(x0 - 0.18)} y={pad.t} width={xP(x0 + 0.18) - xP(x0 - 0.18)} height={H - pad.t - pad.b} fill="var(--chart-b)" opacity="0.14" />
           {pts.map((pt, i) => {
             const x = pt.z1;
             const y = rho * pt.z1 + condSd * pt.z2;
             const inSlice = Math.abs(x - x0) <= 0.18;
             return (
-              <circle key={i} cx={xP(x)} cy={yP(y)} r={inSlice ? 4 : 2.7} fill={inSlice ? 'var(--gold)' : 'var(--accent)'} opacity={inSlice ? 0.95 : 0.45} />
+              <circle key={i} cx={xP(x)} cy={yP(y)} r={inSlice ? 4 : 2.7} fill={inSlice ? 'var(--chart-b)' : 'var(--chart-a)'} opacity={inSlice ? 0.95 : 0.45} />
             );
           })}
-          <line x1={xP(-3.2)} y1={yP(-3.2 * rho)} x2={xP(3.2)} y2={yP(3.2 * rho)} stroke="var(--gold)" strokeWidth="2.2" />
-          <circle cx={xP(x0)} cy={yP(condMean)} r="5.5" fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.5" />
-          <text x={W - pad.r - 4} y={yP(0) - 6} textAnchor="end" fontSize="11" fill="var(--ink-muted)">X</text>
-          <text x={xP(0) + 6} y={pad.t + 10} fontSize="11" fill="var(--ink-muted)">Y</text>
+          <line x1={xP(-3.2)} y1={yP(-3.2 * rho)} x2={xP(3.2)} y2={yP(3.2 * rho)} stroke="var(--chart-b)" strokeWidth="2.2" />
+          <circle cx={xP(x0)} cy={yP(condMean)} r="5.5" fill="var(--text)" stroke="var(--bg)" strokeWidth="1.5" />
+          <text x={W - pad.r - 4} y={yP(0) - 6} textAnchor="end" fontSize="11" fill="var(--text-muted)">X</text>
+          <text x={xP(0) + 6} y={pad.t + 10} fontSize="11" fill="var(--text-muted)">Y</text>
         </svg>
       </div>
 
       <div className="lab-stats">
-        <div className="stat-pair"><span className="stat-k">E[Y | X = {x0.toFixed(1)}]</span><span className="stat-v" style={{ color: 'var(--gold)' }}>{fmt(condMean, 3)}</span></div>
-        <div className="stat-pair"><span className="stat-k">Conditional SD √(1−ρ²)</span><span className="stat-v" style={{ color: 'var(--accent)' }}>{fmt(condSd, 3)}</span></div>
+        <div className="stat-pair"><span className="stat-k">E[Y | X = {x0.toFixed(1)}]</span><span className="stat-v" style={{ color: 'var(--chart-b)' }}>{fmt(condMean, 3)}</span></div>
+        <div className="stat-pair"><span className="stat-k">Conditional SD √(1−ρ²)</span><span className="stat-v" style={{ color: 'var(--chart-a)' }}>{fmt(condSd, 3)}</span></div>
         <div className="stat-pair"><span className="stat-k">Variance explained (ρ²)</span><span className="stat-v">{(rho * rho * 100).toFixed(0)}%</span></div>
       </div>
     </div>
@@ -209,7 +209,7 @@ export const BetaBayesLab: React.FC = () => {
       <div className="lab-header">
         <div>
           <h3 className="lab-title">Beta–Binomial Bayesian Updater</h3>
-          <p className="lab-desc">Start with a prior Beta(a, b) belief about coin bias p, toss coins, and watch the gold posterior Beta(a + H, b + T) sharpen around the data.</p>
+          <p className="lab-desc">Dashed curve: Beta(a, b) prior. Amber curve: Beta(a + H, b + T) posterior.</p>
         </div>
       </div>
 
@@ -232,18 +232,18 @@ export const BetaBayesLab: React.FC = () => {
 
       <div className="lab-canvas-wrap">
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block', maxHeight: 250 }} role="img" aria-label="Beta prior and posterior curves">
-          <line x1={pad.l} y1={yP(0)} x2={W - pad.r} y2={yP(0)} stroke="var(--ink)" />
-          <path d={priorPath} fill="none" stroke="var(--accent)" strokeWidth="2" strokeDasharray="5,4" />
-          <path d={postPath} fill="none" stroke="var(--gold)" strokeWidth="2.8" />
+          <line x1={pad.l} y1={yP(0)} x2={W - pad.r} y2={yP(0)} stroke="var(--text)" />
+          <path d={priorPath} fill="none" stroke="var(--chart-a)" strokeWidth="2" strokeDasharray="5,4" />
+          <path d={postPath} fill="none" stroke="var(--chart-b)" strokeWidth="2.8" />
           {[0, 0.25, 0.5, 0.75, 1].map((t) => (
-            <text key={t} x={xP(t)} y={H - 10} textAnchor="middle" fontSize="11" fill="var(--ink-muted)" fontFamily="var(--font-mono)">{t.toFixed(2)}</text>
+            <text key={t} x={xP(t)} y={H - 10} textAnchor="middle" fontSize="11" fill="var(--text-muted)" >{t.toFixed(2)}</text>
           ))}
         </svg>
       </div>
 
       <div className="lab-stats">
         <div className="stat-pair"><span className="stat-k">Observed</span><span className="stat-v">{heads} H, {tails} T</span></div>
-        <div className="stat-pair"><span className="stat-k">Posterior Beta</span><span className="stat-v" style={{ color: 'var(--gold)' }}>Beta({postA}, {postB})</span></div>
+        <div className="stat-pair"><span className="stat-k">Posterior Beta</span><span className="stat-v" style={{ color: 'var(--chart-b)' }}>Beta({postA}, {postB})</span></div>
         <div className="stat-pair"><span className="stat-k">Posterior mean</span><span className="stat-v">{fmt(postA / (postA + postB), 4)}</span></div>
       </div>
     </div>
@@ -270,7 +270,7 @@ export const EveLawLab: React.FC = () => {
       <div className="lab-header">
         <div>
           <h3 className="lab-title">Adam &amp; Eve’s Law Variance Splitter</h3>
-          <p className="lab-desc">Pick Group 1 with probability w (mean μ₁) or Group 2 with probability 1 − w (mean μ₂). Watch total Var(Y) split cleanly into within-group (blue) + between-group (gold).</p>
+          <p className="lab-desc">Two-group mixture: within-group variance E[Var(Y | X)] (neutral) + between-group variance Var(E[Y | X]) (amber).</p>
         </div>
       </div>
       <div className="lab-controls">
@@ -293,14 +293,14 @@ export const EveLawLab: React.FC = () => {
       </div>
 
       <div className="lab-canvas-wrap">
-        <div style={{ fontSize: '0.84rem', fontWeight: 600, marginBottom: 8, color: 'var(--ink-soft)' }}>
+        <div style={{ fontSize: '0.84rem', fontWeight: 600, marginBottom: 8, color: 'var(--text-muted)' }}>
           Total variance Var(Y) = E[Var(Y | X)] + Var(E[Y | X]) = {fmt(totalVar, 2)}
         </div>
-        <div style={{ display: 'flex', height: 42, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--grid-strong)' }}>
-          <div style={{ width: `${evPct}%`, background: 'var(--accent-solid)', color: 'var(--on-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 600, transition: 'width 180ms ease' }}>
+        <div style={{ display: 'flex', height: 42, borderRadius: 4, overflow: 'hidden', border: '1px solid var(--chart-axis)' }}>
+          <div style={{ width: `${evPct}%`, background: 'var(--chart-a)', color: 'var(--chart-on-a)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 600, transition: 'width 180ms ease' }}>
             {evPct > 16 ? `${evPct.toFixed(0)}% within` : ''}
           </div>
-          <div style={{ width: `${vePct}%`, background: 'var(--gold)', color: 'var(--on-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 600, transition: 'width 180ms ease' }}>
+          <div style={{ width: `${vePct}%`, background: 'var(--chart-b)', color: 'var(--chart-on-b)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 600, transition: 'width 180ms ease' }}>
             {vePct > 16 ? `${vePct.toFixed(0)}% between` : ''}
           </div>
         </div>
@@ -308,8 +308,8 @@ export const EveLawLab: React.FC = () => {
 
       <div className="lab-stats">
         <div className="stat-pair"><span className="stat-k">Adam: E[Y]</span><span className="stat-v">{fmt(eY, 2)}</span></div>
-        <div className="stat-pair"><span className="stat-k">E[Var(Y | X)]</span><span className="stat-v" style={{ color: 'var(--accent)' }}>{fmt(ev, 2)}</span></div>
-        <div className="stat-pair"><span className="stat-k">Var(E[Y | X])</span><span className="stat-v" style={{ color: 'var(--gold)' }}>{fmt(ve, 2)}</span></div>
+        <div className="stat-pair"><span className="stat-k">E[Var(Y | X)]</span><span className="stat-v" style={{ color: 'var(--chart-a)' }}>{fmt(ev, 2)}</span></div>
+        <div className="stat-pair"><span className="stat-k">Var(E[Y | X])</span><span className="stat-v" style={{ color: 'var(--chart-b)' }}>{fmt(ve, 2)}</span></div>
       </div>
     </div>
   );
@@ -374,7 +374,7 @@ export const CltAndPoissonLab: React.FC = () => {
         <div className="lab-header">
           <div>
             <h3 className="lab-title">CLT Convergence &amp; Poisson Timeline</h3>
-            <p className="lab-desc">Standardized sums of heavily skewed Exp(1) waiting times across 1,200 simulated trials vs the gold N(0, 1) curve.</p>
+            <p className="lab-desc">Standardized sums of Exp(1) draws (1,200 trials) vs amber N(0, 1) curve.</p>
           </div>
           <div className="seg-group">
             <button className="seg-btn active" onClick={() => setMode('clt')}>CLT (Exp sums)</button>
@@ -390,15 +390,15 @@ export const CltAndPoissonLab: React.FC = () => {
         </div>
         <div className="lab-canvas-wrap">
           <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block', maxHeight: 245 }} role="img" aria-label="CLT histogram">
-            <line x1={pad.l} y1={yP(0)} x2={W - pad.r} y2={yP(0)} stroke="var(--ink)" />
+            <line x1={pad.l} y1={yP(0)} x2={W - pad.r} y2={yP(0)} stroke="var(--text)" />
             {hist.densities.map((d, i) => {
               const zL = -4 + i * hist.binWidth;
               const h = Math.max(0, yP(0) - yP(d));
-              return <rect key={i} x={xP(zL) + 1} y={yP(d)} width={bwPx} height={h} fill="var(--accent)" opacity="0.65" rx="1" />;
+              return <rect key={i} x={xP(zL) + 1} y={yP(d)} width={bwPx} height={h} fill="var(--chart-a)" opacity="0.65" rx="1" />;
             })}
-            <path d={normPath} fill="none" stroke="var(--gold)" strokeWidth="2.5" />
+            <path d={normPath} fill="none" stroke="var(--chart-b)" strokeWidth="2.5" />
             {[-3, -2, -1, 0, 1, 2, 3].map((z) => (
-              <text key={z} x={xP(z)} y={H - 10} textAnchor="middle" fontSize="11" fill="var(--ink-muted)" fontFamily="var(--font-mono)">{z}</text>
+              <text key={z} x={xP(z)} y={H - 10} textAnchor="middle" fontSize="11" fill="var(--text-muted)" >{z}</text>
             ))}
           </svg>
         </div>
@@ -412,7 +412,7 @@ export const CltAndPoissonLab: React.FC = () => {
       <div className="lab-header">
         <div>
           <h3 className="lab-title">CLT Convergence &amp; Poisson Timeline</h3>
-          <p className="lab-desc">Live Poisson process on [0, 10] with independent thinning: gold dots kept with probability p, blue dots discarded.</p>
+          <p className="lab-desc">Poisson process on [0, 10] with thinning: amber dots kept (prob p), neutral dots discarded.</p>
         </div>
         <div className="seg-group">
           <button className="seg-btn" onClick={() => setMode('clt')}>CLT (Exp sums)</button>
@@ -432,25 +432,25 @@ export const CltAndPoissonLab: React.FC = () => {
       </div>
       <div className="lab-canvas-wrap">
         <svg viewBox={`0 0 ${W} 110`} width="100%" style={{ display: 'block' }} role="img" aria-label="Poisson arrival timeline">
-          <line x1={30} y1={52} x2={W - 30} y2={52} stroke="var(--ink)" strokeWidth="2" />
+          <line x1={30} y1={52} x2={W - 30} y2={52} stroke="var(--text)" strokeWidth="2" />
           {[0, 2, 4, 6, 8, 10].map((t) => {
             const x = 30 + (t / 10) * (W - 60);
             return (
               <g key={t}>
-                <line x1={x} y1={46} x2={x} y2={58} stroke="var(--ink)" />
-                <text x={x} y={82} textAnchor="middle" fontSize="11" fill="var(--ink-muted)" fontFamily="var(--font-mono)">t={t}</text>
+                <line x1={x} y1={46} x2={x} y2={58} stroke="var(--text)" />
+                <text x={x} y={82} textAnchor="middle" fontSize="11" fill="var(--text-muted)" >t={t}</text>
               </g>
             );
           })}
           {events.map((ev, idx) => {
             const x = 30 + (ev.t / 10) * (W - 60);
-            return <circle key={idx} cx={x} cy={ev.kept ? 36 : 52} r="5" fill={ev.kept ? 'var(--gold)' : 'var(--accent)'} stroke="var(--surface)" strokeWidth="1.2" />;
+            return <circle key={idx} cx={x} cy={ev.kept ? 36 : 52} r="5" fill={ev.kept ? 'var(--chart-b)' : 'var(--chart-a)'} stroke="var(--bg)" strokeWidth="1.2" />;
           })}
         </svg>
       </div>
       <div className="lab-stats">
-        <div className="stat-pair"><span className="stat-k">Total arrivals N₁₀ (E = {(rate * 10).toFixed(1)})</span><span className="stat-v" style={{ color: 'var(--accent)' }}>{events.length}</span></div>
-        <div className="stat-pair"><span className="stat-k">Thinned gold (E = {(rate * 10 * thinP).toFixed(1)})</span><span className="stat-v" style={{ color: 'var(--gold)' }}>{kept}</span></div>
+        <div className="stat-pair"><span className="stat-k">Total arrivals N₁₀ (E = {(rate * 10).toFixed(1)})</span><span className="stat-v" style={{ color: 'var(--chart-a)' }}>{events.length}</span></div>
+        <div className="stat-pair"><span className="stat-k">Thinned (E = {(rate * 10 * thinP).toFixed(1)})</span><span className="stat-v" style={{ color: 'var(--chart-b)' }}>{kept}</span></div>
       </div>
     </div>
   );
@@ -506,22 +506,22 @@ export const MarkovLab: React.FC = () => {
         </div>
       </div>
       <div className="lab-canvas-wrap" style={{ display: 'flex', justifyContent: 'center', gap: 48, padding: 24, alignItems: 'center' }}>
-        <div style={{ width: 76, height: 76, borderRadius: '50%', border: '2px solid var(--accent)', background: walk.cur === 1 ? 'var(--accent-solid)' : 'var(--surface)', color: walk.cur === 1 ? 'var(--on-accent)' : 'var(--ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
+        <div style={{ width: 76, height: 76, borderRadius: '4px', border: '2px solid var(--chart-a)', background: walk.cur === 1 ? 'var(--chart-a)' : 'var(--bg)', color: walk.cur === 1 ? 'var(--chart-on-a)' : 'var(--text)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
           <span>State 1</span>
-          <span style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)' }}>stay {(1 - a).toFixed(2)}</span>
+          <span style={{ fontSize: '0.7rem', }}>stay {(1 - a).toFixed(2)}</span>
         </div>
-        <div style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+        <div style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
           <div>1 → 2 : {a.toFixed(2)}</div>
           <div style={{ marginTop: 8 }}>2 → 1 : {b.toFixed(2)}</div>
         </div>
-        <div style={{ width: 76, height: 76, borderRadius: '50%', border: '2px solid var(--gold)', background: walk.cur === 2 ? 'var(--gold)' : 'var(--surface)', color: walk.cur === 2 ? 'var(--on-gold)' : 'var(--ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
+        <div style={{ width: 76, height: 76, borderRadius: '4px', border: '2px solid var(--chart-b)', background: walk.cur === 2 ? 'var(--chart-b)' : 'var(--bg)', color: walk.cur === 2 ? 'var(--chart-on-b)' : 'var(--text)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
           <span>State 2</span>
-          <span style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)' }}>stay {(1 - b).toFixed(2)}</span>
+          <span style={{ fontSize: '0.7rem', }}>stay {(1 - b).toFixed(2)}</span>
         </div>
       </div>
       <div className="lab-stats">
-        <div className="stat-pair"><span className="stat-k">Stationary π₁</span><span className="stat-v" style={{ color: 'var(--accent)' }}>{fmt(pi1, 4)}</span></div>
-        <div className="stat-pair"><span className="stat-k">Empirical fraction in 1</span><span className="stat-v" style={{ color: 'var(--gold)' }}>{fmt(walk.c1 / walk.steps, 4)}</span></div>
+        <div className="stat-pair"><span className="stat-k">Stationary π₁</span><span className="stat-v" style={{ color: 'var(--chart-a)' }}>{fmt(pi1, 4)}</span></div>
+        <div className="stat-pair"><span className="stat-k">Empirical fraction in 1</span><span className="stat-v" style={{ color: 'var(--chart-b)' }}>{fmt(walk.c1 / walk.steps, 4)}</span></div>
         <div className="stat-pair"><span className="stat-k">Steps simulated</span><span className="stat-v">{walk.steps.toLocaleString()}</span></div>
       </div>
     </div>

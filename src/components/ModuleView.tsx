@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { AlertTriangle, BookOpen, CheckCircle2, ExternalLink, FlaskConical, HelpCircle, Lightbulb, Target } from 'lucide-react';
 import type { LectureBlock, ModuleMeta, ProgressState } from '../types';
 import { LECTURES } from '../data/lectures';
 import { getModuleMastery } from '../lib/mastery';
@@ -25,9 +24,7 @@ const PauseAndCheck: React.FC<{ question: string; hint?: string; answer: string 
   const [showAnswer, setShowAnswer] = useState(false);
   return (
     <div className="check-card">
-      <div className="check-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <HelpCircle size={14} /> Quick check — try this in your head first
-      </div>
+      <div className="check-label">Quick check</div>
       <p className="check-question">
         <MathText text={question} />
       </p>
@@ -37,7 +34,7 @@ const PauseAndCheck: React.FC<{ question: string; hint?: string; answer: string 
         </button>
         {hint && !showAnswer && (
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowHint((v) => !v)}>
-            <Lightbulb size={14} /> {showHint ? 'Hide hint' : 'Need a hint?'}
+            {showHint ? 'Hide hint' : 'Hint'}
           </button>
         )}
       </div>
@@ -128,12 +125,9 @@ const renderBlock = (block: LectureBlock, idx: number, moduleKey: string) => {
     case 'callout':
       return (
         <div key={key} className={`callout callout-${block.variant}`}>
-          <div className="callout-title">
-            {block.variant === 'trap' && <AlertTriangle size={15} />}
-            <span>{block.title}</span>
-          </div>
+          <div className="callout-title">{block.title}</div>
           {block.body.map((line, i) => (
-            <p key={i} style={{ margin: i === block.body.length - 1 && !block.math ? 0 : '0 0 8px' }}>
+            <p key={i} style={{ margin: i === block.body.length - 1 && !block.math ? 0 : '0 0 6px' }}>
               <MathText text={line} />
             </p>
           ))}
@@ -147,7 +141,7 @@ const renderBlock = (block: LectureBlock, idx: number, moduleKey: string) => {
         <details key={key} className="details-box">
           <summary>{block.title}</summary>
           {block.body.map((line, i) => (
-            <p key={i} style={{ margin: i === block.body.length - 1 && !block.math ? 0 : '0 0 8px' }}>
+            <p key={i} style={{ margin: i === block.body.length - 1 && !block.math ? 0 : '0 0 6px' }}>
               <MathText text={line} />
             </p>
           ))}
@@ -179,75 +173,64 @@ export const ModuleView: React.FC<Props> = ({
 
   return (
     <div className="stage-inner">
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 10 }}>
-        <span className="tag">{module.optional ? 'Optional bonus' : `Days ${module.dayStart}–${module.dayEnd}`}</span>
-        <span className="tag tag-accent">{module.stat110Ref}</span>
-        <span className="tag">{module.pitmanRef}</span>
-        {mastery.isMastered && (
-          <span className="tag tag-ok">
-            <CheckCircle2 size={13} /> Mastered
-          </span>
-        )}
+      <div className="page-header" style={{ borderBottom: 'none', paddingBottom: 0, marginBottom: 4 }}>
+        <div>
+          <h1 className="page-title">
+            {module.number}. {module.title}
+          </h1>
+          <p className="page-sub">
+            {module.optional ? 'Bonus' : `Days ${module.dayStart}–${module.dayEnd}`} · {module.stat110Ref} · {module.pitmanRef}
+          </p>
+        </div>
+        {mastery.isMastered && <span className="label label-ok">Mastered</span>}
       </div>
-
-      <h1 className="display-title">
-        {module.number}. {module.title}
-      </h1>
-      <p className="page-lead">{module.summary}</p>
 
       <div className="tab-bar" role="tablist">
         <button
+          type="button"
           role="tab"
           aria-selected={tab === 'lecture'}
           className={`tab-btn ${tab === 'lecture' ? 'active' : ''}`}
           onClick={() => onTabChange('lecture')}
         >
-          <BookOpen size={16} /> Lecture notes
+          Lecture
         </button>
         <button
+          type="button"
           role="tab"
           aria-selected={tab === 'lab'}
           className={`tab-btn ${tab === 'lab' ? 'active' : ''}`}
           onClick={() => onTabChange('lab')}
         >
-          <FlaskConical size={16} /> Interactive lab
+          Lab
         </button>
         <button
+          type="button"
           role="tab"
           aria-selected={tab === 'quiz'}
           className={`tab-btn ${tab === 'quiz' ? 'active' : ''}`}
           onClick={() => onTabChange('quiz')}
         >
-          <Target size={16} /> Mastery quiz ({mastery.masteredCount}/{mastery.totalCount})
+          Quiz ({mastery.masteredCount}/{mastery.totalCount})
         </button>
       </div>
 
       {tab === 'lecture' && lecture && (
         <div>
           <div className="callout reading-col" style={{ marginTop: 0 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <strong style={{ fontSize: '0.88rem' }}>
-                Key takeaways ({lecture.estimatedMinutes} min read)
-              </strong>
-              <a
-                href={module.stat110ChapterUrl}
-                target="_blank"
-                rel="noreferrer"
-                style={{ fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: 4 }}
-              >
-                Open free Stat 110 textbook <ExternalLink size={12} />
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <strong style={{ fontSize: 13 }}>Key points ({lecture.estimatedMinutes} min)</strong>
+              <a href={module.stat110ChapterUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12.5 }}>
+                Stat 110 textbook
               </a>
             </div>
-            <ul style={{ margin: '0 0 10px', paddingLeft: '1.25em', fontSize: '0.9rem' }}>
+            <ul style={{ margin: 0, paddingLeft: '1.25em', fontSize: 13.5 }}>
               {lecture.keyTakeaways.map((k, i) => (
-                <li key={i} style={{ marginBottom: 4 }}>
+                <li key={i} style={{ marginBottom: 3 }}>
                   <MathText text={k} />
                 </li>
               ))}
             </ul>
-            <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-              <MathText text={lecture.stat110LectureNote} />
-            </div>
           </div>
 
           <article className="lecture-body">
@@ -257,26 +240,25 @@ export const ModuleView: React.FC<Props> = ({
           <div
             style={{
               maxWidth: 'var(--reading-w)',
-              marginTop: 32,
-              paddingTop: 20,
-              borderTop: '1px solid var(--grid)',
+              marginTop: 24,
+              paddingTop: 14,
+              borderTop: '1px solid var(--border)',
               display: 'flex',
               flexWrap: 'wrap',
-              gap: 12,
+              gap: 8,
               alignItems: 'center',
               justifyContent: 'space-between',
             }}
           >
-            <button className={`btn ${read ? '' : 'btn-ghost'}`} onClick={toggleRead}>
-              <CheckCircle2 size={16} color={read ? 'var(--ok)' : 'currentColor'} />
-              {read ? 'Marked lecture read' : 'Mark lecture read'}
+            <button type="button" className="btn btn-sm" onClick={toggleRead}>
+              {read ? 'Read' : 'Mark read'}
             </button>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <button className="btn" onClick={() => onTabChange('lab')}>
-                Open interactive lab
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className="btn btn-sm" onClick={() => onTabChange('lab')}>
+                Open lab
               </button>
-              <button className="btn btn-primary" onClick={() => onTabChange('quiz')}>
-                Start mastery quiz
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => onTabChange('quiz')}>
+                Start quiz
               </button>
             </div>
           </div>
@@ -286,9 +268,9 @@ export const ModuleView: React.FC<Props> = ({
       {tab === 'lab' && (
         <div>
           <ModuleLab moduleId={module.id} />
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-            <button className="btn btn-primary" onClick={() => onTabChange('quiz')}>
-              Practice this in the mastery quiz
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => onTabChange('quiz')}>
+              Open quiz
             </button>
           </div>
         </div>
