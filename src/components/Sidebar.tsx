@@ -86,9 +86,9 @@ export const Sidebar: React.FC<Props> = ({
               <span className="countdown-num">{daysLeft}d</span>
             </div>
             <div className="countdown-row" style={{ marginTop: 4 }}>
-              <span>Core mastery</span>
+              <span>Mastered (avg {overall.pct}%)</span>
               <span className="countdown-num">
-                {overall.mastered}/{overall.total} ({overall.pct}%)
+                {overall.mastered}/{overall.total}
               </span>
             </div>
             <div className="mini-bar">

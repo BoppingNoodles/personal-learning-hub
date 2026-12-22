@@ -75,7 +75,7 @@ export const ReferencePage: React.FC = () => {
                   )}
                 </td>
                 <td><MathText text={d.support} /></td>
-                <td><MathText text={d.pmfPdf} /></td>
+                <td style={{ whiteSpace: 'nowrap' }}><MathText text={d.pmfPdf} /></td>
                 <td><MathText text={d.mean} /></td>
                 <td><MathText text={d.variance} /></td>
                 <td><MathText text={d.mgf} /></td>

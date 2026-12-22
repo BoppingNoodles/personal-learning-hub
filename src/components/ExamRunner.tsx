@@ -206,7 +206,7 @@ export const ExamRunner: React.FC<Props> = ({ progress, onUpdateProgress, onOpen
         <div>
           <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.65rem', margin: 0 }}>{meta.title}</h1>
           <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-            {answeredCount}/{problems.length} answered {timed ? `· elapsed ${formatTimer(elapsed)}` : ''}
+            {answeredCount}/{problems.length} answered
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

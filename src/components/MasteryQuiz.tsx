@@ -259,7 +259,7 @@ export const MasteryQuiz: React.FC<Props> = ({
                 />
               </div>
               <div className="subskill-meta">
-                {sp.score}% · {sp.correct}/{sp.attempts} correct · streak {sp.streak}
+                {sp.score}% · {sp.correct}/{sp.attempts} · streak {sp.streak}
               </div>
             </button>
           );
@@ -316,7 +316,7 @@ export const MasteryQuiz: React.FC<Props> = ({
               <input
                 type="text"
                 className="numeric-input"
-                placeholder={problem.placeholder ?? 'e.g. 3/8, 1 - e^-2, Phi(1.5), or 0.375'}
+                placeholder={problem.placeholder ?? 'e.g. 3/8, 1-e^-2, Phi(1.5)'}
                 value={numericInput}
                 disabled={!!submitted}
                 onChange={(e) => {

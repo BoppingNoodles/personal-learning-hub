@@ -212,6 +212,9 @@ export const BayesLab: React.FC = () => {
           <line x1={xSplit} y1={0} x2={xSplit} y2={S} stroke="var(--ink)" strokeWidth="1" />
           <text x={xSplit / 2} y={-8} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--accent)">D</text>
           <text x={(xSplit + S) / 2} y={-8} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink-muted)">Dᶜ</text>
+          <text x={xSplit / 2} y={Math.max(14, yLeft / 2 + 4)} textAnchor="middle" fontSize="11" fontWeight="600" fill="#fff">
+            {xSplit >= 44 && yLeft >= 24 ? 'True +' : ''}
+          </text>
           <text x={xSplit + (S - xSplit) / 2} y={Math.max(14, yRight / 2 + 4)} textAnchor="middle" fontSize="11" fontWeight="600" fill="#fff">
             {yRight > 20 ? 'False +' : ''}
           </text>
