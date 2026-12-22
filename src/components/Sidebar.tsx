@@ -99,8 +99,8 @@ export const Sidebar: React.FC<Props> = ({
             type="button"
             className="sidebar-rail-btn"
             onClick={onToggleCollapse}
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
+            aria-label="Show sidebar"
+            title="Show sidebar"
           >
             »
           </button>
@@ -113,12 +113,12 @@ export const Sidebar: React.FC<Props> = ({
           </button>
           <button
             type="button"
-            className="nav-expand-toggle sidebar-collapse-btn"
+            className="sidebar-collapse-btn"
             onClick={onToggleCollapse}
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
+            aria-label="Hide sidebar"
+            title="Hide sidebar"
           >
-            «
+            Hide
           </button>
           <button
             type="button"
