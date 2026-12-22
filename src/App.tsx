@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Menu, Moon, Sun } from 'lucide-react';
 import type { ProgressState } from './types';
 import type { HubRoute, HubState } from './types/hub';
 import { MODULES, getModuleById } from './data/modules';
@@ -74,30 +73,43 @@ export const App: React.FC = () => {
   return (
     <div className="app-shell">
       <div className="mobile-topbar">
-        <span className="mobile-brand">Learning Hub</span>
+        <button
+          type="button"
+          className="brand-btn"
+          style={{ width: 'auto' }}
+          onClick={() => setRoute({ section: 'hub' })}
+        >
+          Learning Hub
+        </button>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <button
-            className="btn btn-ghost btn-sm"
+            type="button"
+            className="btn btn-sm"
             onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            {theme === 'dark' ? 'Light' : 'Dark'}
           </button>
-          <button className="btn btn-sm" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu">
-            <Menu size={18} /> Menu
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+          >
+            Menu
           </button>
         </div>
       </div>
 
       <Sidebar
         route={route}
-        stat134Progress={stat134Progress}
-        hubState={hubState}
         theme={theme}
         onToggleTheme={toggleTheme}
         open={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         onNavigate={setRoute}
+        stat134Progress={stat134Progress}
+        hubState={hubState}
         onUpdateStat134={updateStat134}
         onUpdateHub={updateHub}
       />
@@ -107,6 +119,7 @@ export const App: React.FC = () => {
           <HubHome
             stat134Progress={stat134Progress}
             hubState={hubState}
+            onUpdateHub={updateHub}
             onNavigate={setRoute}
           />
         )}
