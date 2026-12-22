@@ -1,6 +1,7 @@
 import type { CaseStudy } from '../../types/hub';
+import { CASE_STUDIES_EXTRA } from './casesExtra';
 
-export const CASE_STUDIES: CaseStudy[] = [
+const BASE_CASE_STUDIES: CaseStudy[] = [
   {
     id: 'case-checkout-drop',
     title: 'Checkout Conversion Dropped 12%',
@@ -312,6 +313,11 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
     stat134Link: { moduleId: 'ch5-continuous', label: 'Review Normal z-scores (Mod 5)' },
   },
+];
+
+export const CASE_STUDIES: CaseStudy[] = [
+  ...BASE_CASE_STUDIES,
+  ...CASE_STUDIES_EXTRA,
 ];
 
 export const AB_CHEAT_SHEET = [
