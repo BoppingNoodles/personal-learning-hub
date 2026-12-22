@@ -154,6 +154,14 @@ export const MathBlock: React.FC<{ tex: string }> = React.memo(({ tex }) => {
   return <div className="math-block" dangerouslySetInnerHTML={{ __html: html }} />;
 });
 
+export const AnswerText: React.FC<{ text: string }> = ({ text }) => {
+  // Some generators store raw LaTeX (e.g. "\frac{3}{8}"), while MCQ generators store prose with inline $...$.
+  const hasDollar = text.includes('$');
+  const looksLikeProse = !text.includes('\\') && /[a-zA-Z]{3,}\s+[a-zA-Z]{2,}/.test(text);
+  const formatted = hasDollar || looksLikeProse ? text : `$${text}$`;
+  return <MathText text={formatted} />;
+};
+
 export const JointTableView: React.FC<{ data: TableData }> = ({ data }) => (
   <div style={{ overflowX: 'auto' }}>
     <table className="joint-table">
