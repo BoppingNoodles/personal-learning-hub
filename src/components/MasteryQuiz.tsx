@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Lightbulb, RefreshCw, Target, XCircle } from 'lucide-react';
+import { ArrowRight, BookMarked, CheckCircle2, Lightbulb, RefreshCw, Target, XCircle } from 'lucide-react';
 import type { ModuleMeta, Problem, ProgressState } from '../types';
+import { MODULE_FORMULAS } from '../data/formulas';
 import {
   getModuleMastery,
   getSubskillProgress,
@@ -34,12 +35,34 @@ export function checkNumericAnswer(problem: Extract<Problem, { kind: 'numeric' }
   };
 }
 
+const FORMULAS_OPEN_KEY = 'stat134_prep_formulas_open_v1';
+
 export const MasteryQuiz: React.FC<Props> = ({
   module,
   progress,
   onUpdateProgress,
   onGoNextModule,
 }) => {
+  const [showFormulas, setShowFormulas] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(FORMULAS_OPEN_KEY) !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const toggleFormulas = useCallback(() => {
+    setShowFormulas((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(FORMULAS_OPEN_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+  const formulas = MODULE_FORMULAS[module.id] ?? [];
+
   const [lockedSubskillId, setLockedSubskillId] = useState<string | null>(null);
   const [lastSubskillId, setLastSubskillId] = useState<string | null>(null);
   const [problem, setProblem] = useState<Problem>(() => {
@@ -211,17 +234,26 @@ export const MasteryQuiz: React.FC<Props> = ({
         <div style={{ fontSize: '0.86rem', color: 'var(--ink-soft)', fontWeight: 600 }}>
           Mastery map ({moduleMastery.masteredCount}/{moduleMastery.totalCount} subskills mastered — click one to focus)
         </div>
-        {lockedSubskillId && (
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          {lockedSubskillId && (
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setLockedSubskillId(null);
+                loadNext(progress, null);
+              }}
+            >
+              Back to adaptive mix
+            </button>
+          )}
           <button
-            className="btn btn-ghost btn-sm"
-            onClick={() => {
-              setLockedSubskillId(null);
-              loadNext(progress, null);
-            }}
+            type="button"
+            className={`btn btn-sm ${showFormulas ? 'btn-active-tint' : ''}`}
+            onClick={toggleFormulas}
           >
-            Back to adaptive mix
+            <BookMarked size={14} /> {showFormulas ? 'Hide formulas' : 'Show formulas'}
           </button>
-        )}
+        </div>
       </div>
 
       <div className="subskill-grid">
@@ -266,7 +298,8 @@ export const MasteryQuiz: React.FC<Props> = ({
         })}
       </div>
 
-      <div className="quiz-sheet">
+      <div className={`quiz-with-formulas ${showFormulas ? '' : 'no-rail'}`}>
+        <div className="quiz-sheet">
         <div className="quiz-meta-row">
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
             <span className="tag tag-accent">{currentSubMeta?.title ?? 'Practice'}</span>
@@ -408,6 +441,36 @@ export const MasteryQuiz: React.FC<Props> = ({
               ))}
             </ol>
           </div>
+        )}
+      </div>
+
+        {showFormulas && (
+          <aside className="formula-rail" aria-label="Chapter formula reference">
+            <div className="formula-rail-head">
+              <span>{module.shortTitle} formulas</span>
+              <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '2px 7px' }} onClick={toggleFormulas}>
+                Hide
+              </button>
+            </div>
+            <div className="formula-rail-list">
+              {formulas.map((f, i) => (
+                <div key={i} className={`formula-item ${f.isTrap ? 'trap' : ''}`}>
+                  <div className="formula-label">{f.label}</div>
+                  <div className="formula-tex">
+                    <MathText text={`$${f.tex}$`} />
+                  </div>
+                  {f.note && (
+                    <div className="formula-note">
+                      <MathText text={f.note} />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="formula-rail-foot">
+              Use freely while learning — hide anytime to practice exam recall.
+            </div>
+          </aside>
         )}
       </div>
 

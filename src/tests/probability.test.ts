@@ -21,6 +21,7 @@ import {
 } from '../generators';
 import { CORE_MODULES, MODULES } from '../data/modules';
 import { LECTURES } from '../data/lectures';
+import { MODULE_FORMULAS } from '../data/formulas';
 import {
   createInitialProgress,
   getModuleMastery,
@@ -90,6 +91,7 @@ describe('dynamic generator suite and curriculum coverage', () => {
     for (const mod of MODULES) {
       expect(LECTURES[mod.id], `missing lecture for ${mod.id}`).toBeDefined();
       expect(LECTURES[mod.id].blocks.length).toBeGreaterThan(2);
+      expect(MODULE_FORMULAS[mod.id]?.length ?? 0, `missing formulas for ${mod.id}`).toBeGreaterThanOrEqual(4);
     }
     expect(CORE_MODULES.length).toBe(10);
   });
