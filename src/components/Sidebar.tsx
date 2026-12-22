@@ -11,6 +11,8 @@ interface Props {
   onToggleTheme: () => void;
   open: boolean;
   onClose: () => void;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
   onNavigate: (r: HubRoute) => void;
   stat134Progress: ProgressState;
   hubState: HubState;
@@ -24,6 +26,8 @@ export const Sidebar: React.FC<Props> = ({
   onToggleTheme,
   open,
   onClose,
+  collapsed,
+  onToggleCollapse,
   onNavigate,
   stat134Progress,
   hubState,
@@ -89,10 +93,40 @@ export const Sidebar: React.FC<Props> = ({
   return (
     <>
       {open && <div className="sidebar-backdrop" onClick={onClose} />}
-      <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Navigation">
+      {collapsed && (
+        <div className="sidebar-rail">
+          <button
+            type="button"
+            className="sidebar-rail-btn"
+            onClick={onToggleCollapse}
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+          >
+            »
+          </button>
+        </div>
+      )}
+      <aside className={`sidebar ${open ? 'open' : ''} ${collapsed ? 'collapsed' : ''}`} aria-label="Navigation">
         <div className="sidebar-head">
           <button type="button" className="brand-btn" onClick={() => go({ section: 'hub' })}>
             Learning Hub
+          </button>
+          <button
+            type="button"
+            className="nav-expand-toggle sidebar-collapse-btn"
+            onClick={onToggleCollapse}
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+          >
+            «
+          </button>
+          <button
+            type="button"
+            className="nav-expand-toggle sidebar-close-btn"
+            onClick={onClose}
+            aria-label="Close menu"
+          >
+            ×
           </button>
         </div>
 

@@ -17,6 +17,7 @@ import { ExamRunner } from './components/ExamRunner';
 import { ReferencePage } from './components/ReferencePage';
 
 const THEME_KEY = 'stat134_prep_theme_v1';
+const SIDEBAR_COLLAPSED_KEY = 'learning_hub_sidebar_collapsed_v1';
 
 function readInitialTheme(): 'dark' | 'light' {
   try {
@@ -26,12 +27,21 @@ function readInitialTheme(): 'dark' | 'light' {
   }
 }
 
+function readInitialSidebarCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export const App: React.FC = () => {
   const [stat134Progress, setStat134Progress] = useState<ProgressState>(() => loadProgress());
   const [hubState, setHubState] = useState<HubState>(() => loadHubState());
   const [theme, setTheme] = useState<'dark' | 'light'>(() => readInitialTheme());
   const [route, setRoute] = useState<HubRoute>({ section: 'hub' });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => readInitialSidebarCollapsed());
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -42,8 +52,20 @@ export const App: React.FC = () => {
     }
   }, [theme]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, sidebarCollapsed ? '1' : '0');
+    } catch {
+      // ignore storage errors
+    }
+  }, [sidebarCollapsed]);
+
   const toggleTheme = useCallback(() => {
     setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const toggleSidebarCollapse = useCallback(() => {
+    setSidebarCollapsed((c) => !c);
   }, []);
 
   const updateStat134 = useCallback((next: ProgressState) => {
@@ -107,6 +129,8 @@ export const App: React.FC = () => {
         onToggleTheme={toggleTheme}
         open={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapse}
         onNavigate={setRoute}
         stat134Progress={stat134Progress}
         hubState={hubState}
