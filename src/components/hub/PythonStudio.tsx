@@ -93,7 +93,7 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault();
-      void handleSubmit();
+      if (!running) void handleRun();
     } else if (e.key === 'Tab') {
       e.preventDefault();
       const target = e.currentTarget;
