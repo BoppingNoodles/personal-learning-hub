@@ -59,9 +59,17 @@ const renderBlock = (block: LectureBlock, idx: number, moduleKey: string) => {
   const key = `${moduleKey}-${idx}`;
   switch (block.type) {
     case 'h2':
-      return <h2 key={key}>{block.text}</h2>;
+      return (
+        <h2 key={key}>
+          <MathText text={block.text} />
+        </h2>
+      );
     case 'h3':
-      return <h3 key={key}>{block.text}</h3>;
+      return (
+        <h3 key={key}>
+          <MathText text={block.text} />
+        </h3>
+      );
     case 'p':
       return (
         <p key={key}>
@@ -97,7 +105,9 @@ const renderBlock = (block: LectureBlock, idx: number, moduleKey: string) => {
             <thead>
               <tr>
                 {block.headers.map((h, i) => (
-                  <th key={i}>{h}</th>
+                  <th key={i}>
+                    <MathText text={h} />
+                  </th>
                 ))}
               </tr>
             </thead>
