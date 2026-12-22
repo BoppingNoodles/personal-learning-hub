@@ -118,8 +118,8 @@ a:hover {
 
 .sidebar-rail-btn {
   background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
   cursor: pointer;
   width: 28px;
   height: 28px;
@@ -133,8 +133,7 @@ a:hover {
 
 .sidebar-rail-btn:hover {
   background: var(--panel-alt);
-  border-color: var(--border-strong);
-  color: var(--text);
+  border-color: var(--text-muted);
 }
 
 .sidebar-head {
@@ -148,20 +147,23 @@ a:hover {
 
 .sidebar-collapse-btn {
   background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
   cursor: pointer;
-  padding: 4px 8px;
-  font-size: 12px;
-  line-height: 1.2;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
   border-radius: var(--r-sm);
   flex-shrink: 0;
 }
 
 .sidebar-collapse-btn:hover {
   background: var(--panel-alt);
-  border-color: var(--border-strong);
-  color: var(--text);
+  border-color: var(--text-muted);
 }
 
 .sidebar-close-btn {

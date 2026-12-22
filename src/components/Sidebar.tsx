@@ -118,7 +118,7 @@ export const Sidebar: React.FC<Props> = ({
             aria-label="Hide sidebar"
             title="Hide sidebar"
           >
-            Hide
+            «
           </button>
           <button
             type="button"
