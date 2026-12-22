@@ -53,9 +53,10 @@ export const CH6_TO_11_GENERATORS: GeneratorSpec[] = [
     maxDifficulty: 3,
     generate(rng, seed, difficulty) {
       const lam = rng.int(2, 6);
-      const r = rng.int(2, 5);
+      let r = rng.int(2, 5);
+      if (r === lam) r = lam === 2 ? 3 : lam - 1;
       const mu = rng.int(-3, 5);
-      const v = rng.pick([4, 9, 16]);
+      const v = rng.pick([9, 16, 25]);
       const pick = rng.pick(['pois', 'gamma', 'normal'] as const);
       if (pick === 'pois') {
         return buildMcq(
@@ -179,7 +180,8 @@ export const CH6_TO_11_GENERATORS: GeneratorSpec[] = [
     maxDifficulty: 3,
     generate(rng, seed, difficulty) {
       const a = rng.int(2, 5);
-      const b = rng.int(1, 6);
+      let b = rng.int(1, 6);
+      if (b === a) b = a + 1;
       return buildMcq(
         {
           id: `ch6-mgf-linear-${seed}`,
@@ -608,9 +610,10 @@ export const CH6_TO_11_GENERATORS: GeneratorSpec[] = [
     minDifficulty: 2,
     maxDifficulty: 3,
     generate(rng, seed, difficulty) {
-      const n = rng.int(5, 9);
-      const k = rng.int(4, n);
-      const j = rng.int(1, k - 2);
+      const n = rng.int(6, 10);
+      const k = rng.int(4, n - 1);
+      let j = rng.int(1, k - 2);
+      if (k - j === j) j = j > 1 ? j - 1 : j + 1;
       return buildMcq(
         {
           id: `ch8-order-ratio-${seed}`,
