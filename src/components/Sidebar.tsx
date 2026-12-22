@@ -1,52 +1,86 @@
 import React, { useRef, useState } from 'react';
-import { BookMarked, CheckCircle2, ClipboardCheck, Download, Home, Moon, RotateCcw, Sun, Upload } from 'lucide-react';
+import {
+  BookMarked,
+  Briefcase,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  ClipboardCheck,
+  Code2,
+  Database,
+  Download,
+  GraduationCap,
+  Home,
+  Map,
+  Moon,
+  RotateCcw,
+  Sun,
+  Upload,
+} from 'lucide-react';
 import type { ProgressState } from '../types';
+import type { HubRoute, HubState } from '../types/hub';
 import { MODULES } from '../data/modules';
+import { SQL_PROBLEMS } from '../data/sql';
+import { PYTHON_PROBLEMS } from '../data/python/problems';
+import { CASE_STUDIES } from '../data/cases/cases';
+import { ROADMAP_PHASES } from '../data/roadmap';
 import {
   createInitialProgress,
-  getDaysUntil,
   getModuleMastery,
   getOverallMastery,
 } from '../lib/mastery';
-
-export type ActiveRoute =
-  | { view: 'overview' }
-  | { view: 'module'; moduleId: string; tab: 'lecture' | 'lab' | 'quiz' }
-  | { view: 'exams' }
-  | { view: 'reference' };
+import { countSolved, createInitialHubState } from '../lib/hubStore';
 
 interface Props {
-  route: ActiveRoute;
-  progress: ProgressState;
+  route: HubRoute;
+  stat134Progress: ProgressState;
+  hubState: HubState;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
   open: boolean;
   onClose: () => void;
-  onNavigate: (r: ActiveRoute) => void;
-  onUpdateProgress: (next: ProgressState) => void;
+  onNavigate: (r: HubRoute) => void;
+  onUpdateStat134: (next: ProgressState) => void;
+  onUpdateHub: (next: HubState) => void;
 }
 
 export const Sidebar: React.FC<Props> = ({
   route,
-  progress,
+  stat134Progress,
+  hubState,
   theme,
   onToggleTheme,
   open,
   onClose,
   onNavigate,
-  onUpdateProgress,
+  onUpdateStat134,
+  onUpdateHub,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [stat134Expanded, setStat134Expanded] = useState(route.section === 'stat134');
   const fileRef = useRef<HTMLInputElement>(null);
-  const overall = getOverallMastery(progress);
-  const daysLeft = getDaysUntil(progress.settings.semesterStart);
+
+  const s134 = getOverallMastery(stat134Progress);
+  const sqlDone = countSolved(hubState.sqlSolved, SQL_PROBLEMS.map((p) => p.id));
+  const pyDone = countSolved(hubState.pythonSolved, PYTHON_PROBLEMS.map((p) => p.id));
+  const casesDone = CASE_STUDIES.filter((c) => hubState.cases[c.id]?.completed).length;
+  const roadIds = ROADMAP_PHASES.flatMap((p) => p.tasks.map((t) => t.id));
+  const roadDone = countSolved(hubState.roadmapDone, roadIds);
+
+  const inStat134 = route.section === 'stat134';
 
   const exportJson = () => {
-    const blob = new Blob([JSON.stringify(progress, null, 2)], { type: 'application/json' });
+    const bundle = {
+      format: 'learning_hub_backup_v1',
+      exportedAt: new Date().toISOString(),
+      stat134Progress,
+      hubState,
+    };
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `stat134-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `learning-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -57,9 +91,17 @@ export const Sidebar: React.FC<Props> = ({
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result)) as ProgressState;
-        if (parsed && parsed.version === 1) {
-          onUpdateProgress({ ...createInitialProgress(), ...parsed });
+        const parsed = JSON.parse(String(reader.result));
+        // Support both unified hub backups and legacy Stat 134-only backups!
+        if (parsed?.format === 'learning_hub_backup_v1') {
+          if (parsed.stat134Progress?.version === 1) {
+            onUpdateStat134({ ...createInitialProgress(), ...parsed.stat134Progress });
+          }
+          if (parsed.hubState?.version === 1) {
+            onUpdateHub({ ...createInitialHubState(), ...parsed.hubState });
+          }
+        } else if (parsed?.version === 1 && parsed.subskills) {
+          onUpdateStat134({ ...createInitialProgress(), ...parsed });
         }
       } catch {
         // ignore invalid json
@@ -69,7 +111,8 @@ export const Sidebar: React.FC<Props> = ({
     e.target.value = '';
   };
 
-  const go = (r: ActiveRoute) => {
+  const go = (r: HubRoute) => {
+    if (r.section === 'stat134') setStat134Expanded(true);
     onNavigate(r);
     onClose();
   };
@@ -77,78 +120,171 @@ export const Sidebar: React.FC<Props> = ({
   return (
     <>
       {open && <div className="sidebar-backdrop" onClick={onClose} />}
-      <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Course navigation">
+      <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Learning Hub navigation">
         <div className="sidebar-head">
-          <button className="brand-btn" onClick={() => go({ view: 'overview' })}>
-            <div className="brand-title">Stat 134 Prep</div>
-            <div className="brand-sub">UC Berkeley via Harvard Stat 110</div>
+          <button className="brand-btn" onClick={() => go({ section: 'hub' })}>
+            <div className="brand-title">Learning Hub</div>
+            <div className="brand-sub">UC Berkeley &amp; DA/DS Prep</div>
           </button>
 
           <div className="countdown-box">
             <div className="countdown-row">
-              <span>Spring 2027 starts in</span>
-              <span className="countdown-num">{daysLeft}d</span>
+              <span>Internship target</span>
+              <span className="countdown-num">Jul 2027</span>
             </div>
             <div className="countdown-row" style={{ marginTop: 4 }}>
-              <span>Mastered (avg {overall.pct}%)</span>
-              <span className="countdown-num">
-                {overall.mastered}/{overall.total}
-              </span>
+              <span>Stat 134 mastered</span>
+              <span className="countdown-num">{s134.mastered}/{s134.total}</span>
             </div>
-            <div className="mini-bar">
-              <span style={{ width: `${overall.pct}%` }} />
+            <div className="countdown-row" style={{ marginTop: 4 }}>
+              <span>SQL / Py / Cases</span>
+              <span className="countdown-num">{sqlDone} / {pyDone} / {casesDone}</span>
             </div>
           </div>
         </div>
 
         <nav className="sidebar-nav">
           <button
-            className={`nav-item ${route.view === 'overview' ? 'active' : ''}`}
-            onClick={() => go({ view: 'overview' })}
+            className={`nav-item ${route.section === 'hub' ? 'active' : ''}`}
+            onClick={() => go({ section: 'hub' })}
           >
             <Home size={16} />
-            <span>Study plan &amp; home</span>
-          </button>
-          <button
-            className={`nav-item ${route.view === 'exams' ? 'active' : ''}`}
-            onClick={() => go({ view: 'exams' })}
-          >
-            <ClipboardCheck size={16} />
-            <span>Cumulative exams</span>
-          </button>
-          <button
-            className={`nav-item ${route.view === 'reference' ? 'active' : ''}`}
-            onClick={() => go({ view: 'reference' })}
-          >
-            <BookMarked size={16} />
-            <span>Distributions &amp; traps</span>
+            <span>Hub home</span>
           </button>
 
-          <div className="nav-section-label">Modules (2 days each)</div>
-          {MODULES.map((m) => {
-            const mast = getModuleMastery(progress, m);
-            const active = route.view === 'module' && route.moduleId === m.id;
-            return (
-              <button
-                key={m.id}
-                className={`nav-item ${active ? 'active' : ''}`}
-                onClick={() => go({ view: 'module', moduleId: m.id, tab: route.view === 'module' && active ? route.tab : 'lecture' })}
-              >
-                <span className="nav-mod-num">
-                  {mast.isMastered ? <CheckCircle2 size={14} color="var(--ok)" /> : String(m.number).padStart(2, '0')}
-                </span>
-                <span className="nav-mod-row">
-                  <span className="nav-mod-title">{m.shortTitle}</span>
-                  <span className="nav-mod-meta">
-                    <span className={`nav-mod-bar ${mast.isMastered ? 'mastered' : ''}`}>
-                      <span style={{ width: `${mast.avgScore}%` }} />
-                    </span>
-                    <span style={{ fontFamily: 'var(--font-mono)' }}>{mast.masteredCount}/{mast.totalCount}</span>
+          <div className="nav-section-label">UC Berkeley courses</div>
+          <button
+            className={`nav-item ${route.section === 'courses' ? 'active' : ''}`}
+            onClick={() => go({ section: 'courses' })}
+          >
+            <GraduationCap size={16} />
+            <span>All courses</span>
+          </button>
+
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <button
+              className={`nav-item ${inStat134 && route.view === 'overview' ? 'active' : ''}`}
+              style={{ flex: 1, minWidth: 0 }}
+              onClick={() => go({ section: 'stat134', view: 'overview' })}
+            >
+              <span className="nav-mod-row" style={{ display: 'block', width: '100%' }}>
+                <span className="nav-mod-title" style={{ fontWeight: 600 }}>Stat 134: Probability</span>
+                <span className="nav-mod-meta" style={{ width: '100%' }}>
+                  <span className={`nav-mod-bar ${s134.mastered === s134.total ? 'mastered' : ''}`} style={{ minWidth: 60 }}>
+                    <span style={{ width: `${s134.pct}%` }} />
                   </span>
+                  <span style={{ fontFamily: 'var(--font-mono)', flexShrink: 0 }}>{s134.pct}%</span>
                 </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              style={{ padding: '4px 6px' }}
+              onClick={() => setStat134Expanded((e) => !e)}
+              aria-label="Toggle Stat 134 menu"
+            >
+              {stat134Expanded || inStat134 ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+            </button>
+          </div>
+
+          {(stat134Expanded || inStat134) && (
+            <div style={{ paddingLeft: 10, borderLeft: '1px solid var(--grid)', marginLeft: 16, marginTop: 2, marginBottom: 6 }}>
+              <button
+                className={`nav-item ${inStat134 && route.view === 'exams' ? 'active' : ''}`}
+                onClick={() => go({ section: 'stat134', view: 'exams' })}
+              >
+                <ClipboardCheck size={14} />
+                <span>Cumulative exams</span>
               </button>
-            );
-          })}
+              <button
+                className={`nav-item ${inStat134 && route.view === 'reference' ? 'active' : ''}`}
+                onClick={() => go({ section: 'stat134', view: 'reference' })}
+              >
+                <BookMarked size={14} />
+                <span>Distributions &amp; traps</span>
+              </button>
+              {MODULES.map((m) => {
+                const mast = getModuleMastery(stat134Progress, m);
+                const active = inStat134 && route.view === 'module' && route.moduleId === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    className={`nav-item ${active ? 'active' : ''}`}
+                    style={{ padding: '6px 8px', fontSize: '0.82rem' }}
+                    onClick={() =>
+                      go({
+                        section: 'stat134',
+                        view: 'module',
+                        moduleId: m.id,
+                        tab: active ? route.tab : 'lecture',
+                      })
+                    }
+                  >
+                    <span className="nav-mod-num">
+                      {mast.isMastered ? <CheckCircle2 size={13} color="var(--ok)" /> : String(m.number).padStart(2, '0')}
+                    </span>
+                    <span className="nav-mod-row">
+                      <span className="nav-mod-title">{m.shortTitle}</span>
+                    </span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--ink-muted)' }}>
+                      {mast.masteredCount}/{mast.totalCount}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="nav-section-label">Interview prep (DA / DS)</div>
+          <button
+            className={`nav-item ${route.section === 'roadmap' ? 'active' : ''}`}
+            onClick={() => go({ section: 'roadmap' })}
+          >
+            <Map size={16} />
+            <span className="nav-mod-row">
+              <span className="nav-mod-title">Summer 2028 roadmap</span>
+            </span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
+              {roadDone}/{roadIds.length}
+            </span>
+          </button>
+          <button
+            className={`nav-item ${route.section === 'sql' ? 'active' : ''}`}
+            onClick={() => go({ section: 'sql' })}
+          >
+            <Database size={16} />
+            <span className="nav-mod-row">
+              <span className="nav-mod-title">SQL Studio</span>
+            </span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
+              {sqlDone}/{SQL_PROBLEMS.length}
+            </span>
+          </button>
+          <button
+            className={`nav-item ${route.section === 'python' ? 'active' : ''}`}
+            onClick={() => go({ section: 'python' })}
+          >
+            <Code2 size={16} />
+            <span className="nav-mod-row">
+              <span className="nav-mod-title">Python &amp; Pandas</span>
+            </span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
+              {pyDone}/{PYTHON_PROBLEMS.length}
+            </span>
+          </button>
+          <button
+            className={`nav-item ${route.section === 'cases' ? 'active' : ''}`}
+            onClick={() => go({ section: 'cases' })}
+          >
+            <Briefcase size={16} />
+            <span className="nav-mod-row">
+              <span className="nav-mod-title">Case studies</span>
+            </span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
+              {casesDone}/{CASE_STUDIES.length}
+            </span>
+          </button>
         </nav>
 
         <div className="sidebar-foot" style={{ flexWrap: 'wrap' }}>
@@ -160,7 +296,7 @@ export const Sidebar: React.FC<Props> = ({
             {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
             {theme === 'dark' ? 'Light' : 'Dark'}
           </button>
-          <button className="btn btn-ghost btn-sm" onClick={exportJson} title="Export progress JSON">
+          <button className="btn btn-ghost btn-sm" onClick={exportJson} title="Export all progress JSON">
             <Download size={14} /> Backup
           </button>
           <button className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()} title="Import progress JSON">
@@ -168,7 +304,7 @@ export const Sidebar: React.FC<Props> = ({
           </button>
           <input ref={fileRef} type="file" accept=".json" style={{ display: 'none' }} onChange={importJson} />
           {!confirmReset ? (
-            <button className="btn btn-ghost btn-sm" onClick={() => setConfirmReset(true)} title="Reset saved progress">
+            <button className="btn btn-ghost btn-sm" onClick={() => setConfirmReset(true)} title="Reset all saved progress">
               <RotateCcw size={14} />
             </button>
           ) : (
@@ -177,11 +313,12 @@ export const Sidebar: React.FC<Props> = ({
                 className="btn btn-sm"
                 style={{ color: 'var(--err)', borderColor: 'var(--err-border)' }}
                 onClick={() => {
-                  onUpdateProgress(createInitialProgress());
+                  onUpdateStat134(createInitialProgress());
+                  onUpdateHub(createInitialHubState());
                   setConfirmReset(false);
                 }}
               >
-                Confirm reset
+                Confirm reset all
               </button>
               <button className="btn btn-ghost btn-sm" onClick={() => setConfirmReset(false)}>
                 Cancel

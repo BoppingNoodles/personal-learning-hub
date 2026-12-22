@@ -1309,3 +1309,278 @@ input[type='checkbox'] {
     background: var(--backdrop);
   }
 }
+
+/* =====================================================================
+   Universal Learning Hub: Cards, Roadmap, SQL Studio, Python Lab, Cases
+   ===================================================================== */
+.hub-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hub-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--grid-strong);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.hub-card:hover {
+  border-color: var(--accent);
+  background: var(--surface-tint);
+}
+
+.hub-card-dashed {
+  border-style: dashed;
+  background: transparent;
+}
+
+.hub-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.hub-mono {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.hub-card h3 {
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+
+.hub-card p {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  margin: 0 0 14px;
+  flex: 1;
+}
+
+.roadmap-task {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--grid);
+  background: var(--paper);
+}
+
+.roadmap-task.done {
+  background: var(--ok-soft);
+  border-color: var(--ok-border);
+}
+
+.roadmap-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  flex: 1 1 260px;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.roadmap-task.done .roadmap-text {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+/* Coding Studios (SQL & Python) */
+.studio-layout {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.studio-list-panel {
+  background: var(--surface);
+  border: 1px solid var(--grid-strong);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  position: sticky;
+  top: 20px;
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+}
+
+.studio-filters {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--grid);
+  background: var(--surface-tint);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.studio-filter-select {
+  padding: 5px 8px;
+  font-size: 0.78rem;
+  border: 1px solid var(--grid-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  flex: 1;
+}
+
+.studio-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.studio-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 11px 13px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--grid);
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+.studio-list-item:hover {
+  background: var(--surface-tint);
+  color: var(--ink);
+}
+
+.studio-list-item.active {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-left: 3px solid var(--accent);
+}
+
+.studio-item-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.studio-item-meta {
+  display: flex;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.code-editor {
+  width: 100%;
+  min-height: 210px;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--grid-strong);
+  border-radius: var(--r-md);
+  resize: vertical;
+  tab-size: 4;
+}
+
+.code-editor:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(105, 166, 242, 0.16);
+}
+
+.code-pre {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1px solid var(--grid);
+  border-radius: var(--r-md);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  color: var(--ink);
+}
+
+.schema-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.diff-easy {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.diff-medium {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.diff-hard {
+  color: var(--err);
+  font-weight: 600;
+}
+
+.case-textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--grid-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.case-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+@media (max-width: 1060px) {
+  .studio-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-list-panel {
+    position: static;
+    max-height: 280px;
+  }
+}
+
+@media (max-width: 760px) {
+  .hub-card-grid {
+    grid-template-columns: 1fr;
+  }
+}

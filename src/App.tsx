@@ -1,9 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Menu, Moon, Sun } from 'lucide-react';
 import type { ProgressState } from './types';
+import type { HubRoute, HubState } from './types/hub';
 import { MODULES, getModuleById } from './data/modules';
 import { loadProgress, saveProgress } from './lib/mastery';
-import { Sidebar, type ActiveRoute } from './components/Sidebar';
+import { loadHubState, saveHubState } from './lib/hubStore';
+import { Sidebar } from './components/Sidebar';
+import { HubHome } from './components/hub/HubHome';
+import { CoursesPage } from './components/hub/CoursesPage';
+import { RoadmapPage } from './components/hub/RoadmapPage';
+import { SqlStudio } from './components/hub/SqlStudio';
+import { PythonStudio } from './components/hub/PythonStudio';
+import { CaseStudiesPage } from './components/hub/CaseStudiesPage';
 import { OverviewPage } from './components/OverviewPage';
 import { ModuleView } from './components/ModuleView';
 import { ExamRunner } from './components/ExamRunner';
@@ -20,9 +28,10 @@ function readInitialTheme(): 'dark' | 'light' {
 }
 
 export const App: React.FC = () => {
-  const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
+  const [stat134Progress, setStat134Progress] = useState<ProgressState>(() => loadProgress());
+  const [hubState, setHubState] = useState<HubState>(() => loadHubState());
   const [theme, setTheme] = useState<'dark' | 'light'>(() => readInitialTheme());
-  const [route, setRoute] = useState<ActiveRoute>({ view: 'overview' });
+  const [route, setRoute] = useState<HubRoute>({ section: 'hub' });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -38,26 +47,34 @@ export const App: React.FC = () => {
     setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  const updateProgress = useCallback((next: ProgressState) => {
-    setProgress(next);
+  const updateStat134 = useCallback((next: ProgressState) => {
+    setStat134Progress(next);
     saveProgress(next);
+  }, []);
+
+  const updateHub = useCallback((next: HubState) => {
+    setHubState(next);
+    saveHubState(next);
   }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-  }, [route.view, route.view === 'module' ? route.moduleId : null]);
+  }, [route.section, route.section === 'stat134' && route.view === 'module' ? route.moduleId : null]);
 
-  const openModule = useCallback((moduleId: string, tab: 'lecture' | 'lab' | 'quiz' = 'lecture') => {
-    setRoute({ view: 'module', moduleId, tab });
+  const openStat134Module = useCallback((moduleId: string, tab: 'lecture' | 'lab' | 'quiz' = 'lecture') => {
+    setRoute({ section: 'stat134', view: 'module', moduleId, tab });
   }, []);
 
-  const currentMod = route.view === 'module' ? getModuleById(route.moduleId) : undefined;
+  const currentMod =
+    route.section === 'stat134' && route.view === 'module'
+      ? getModuleById(route.moduleId)
+      : undefined;
   const nextMod = currentMod ? MODULES.find((m) => m.number === currentMod.number + 1) : undefined;
 
   return (
     <div className="app-shell">
       <div className="mobile-topbar">
-        <span className="mobile-brand">Stat 134 Prep</span>
+        <span className="mobile-brand">Learning Hub</span>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <button
             className="btn btn-ghost btn-sm"
@@ -74,44 +91,100 @@ export const App: React.FC = () => {
 
       <Sidebar
         route={route}
-        progress={progress}
+        stat134Progress={stat134Progress}
+        hubState={hubState}
         theme={theme}
         onToggleTheme={toggleTheme}
         open={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         onNavigate={setRoute}
-        onUpdateProgress={updateProgress}
+        onUpdateStat134={updateStat134}
+        onUpdateHub={updateHub}
       />
 
       <main className="main-stage">
-        {route.view === 'overview' && (
-          <OverviewPage
-            progress={progress}
-            onOpenModule={openModule}
-            onOpenExams={() => setRoute({ view: 'exams' })}
+        {route.section === 'hub' && (
+          <HubHome
+            stat134Progress={stat134Progress}
+            hubState={hubState}
+            onNavigate={setRoute}
           />
         )}
 
-        {route.view === 'module' && currentMod && (
+        {route.section === 'courses' && (
+          <CoursesPage
+            stat134Progress={stat134Progress}
+            hubState={hubState}
+            onUpdateHub={updateHub}
+            onNavigate={setRoute}
+          />
+        )}
+
+        {route.section === 'roadmap' && (
+          <RoadmapPage
+            hubState={hubState}
+            onUpdateHub={updateHub}
+            onNavigate={setRoute}
+          />
+        )}
+
+        {route.section === 'sql' && (
+          <SqlStudio
+            hubState={hubState}
+            initialProblemId={route.problemId}
+            onUpdateHub={updateHub}
+          />
+        )}
+
+        {route.section === 'python' && (
+          <PythonStudio
+            hubState={hubState}
+            initialProblemId={route.problemId}
+            onUpdateHub={updateHub}
+          />
+        )}
+
+        {route.section === 'cases' && (
+          <CaseStudiesPage
+            hubState={hubState}
+            initialCaseId={route.caseId}
+            onUpdateHub={updateHub}
+            onNavigate={setRoute}
+          />
+        )}
+
+        {route.section === 'stat134' && route.view === 'overview' && (
+          <OverviewPage
+            progress={stat134Progress}
+            onOpenModule={openStat134Module}
+            onOpenExams={() => setRoute({ section: 'stat134', view: 'exams' })}
+          />
+        )}
+
+        {route.section === 'stat134' && route.view === 'module' && currentMod && (
           <ModuleView
             module={currentMod}
             tab={route.tab}
-            onTabChange={(tab) => setRoute({ view: 'module', moduleId: currentMod.id, tab })}
-            progress={progress}
-            onUpdateProgress={updateProgress}
-            onGoNextModule={nextMod ? () => openModule(nextMod.id, 'lecture') : () => setRoute({ view: 'exams' })}
+            onTabChange={(tab) => setRoute({ section: 'stat134', view: 'module', moduleId: currentMod.id, tab })}
+            progress={stat134Progress}
+            onUpdateProgress={updateStat134}
+            onGoNextModule={
+              nextMod
+                ? () => openStat134Module(nextMod.id, 'lecture')
+                : () => setRoute({ section: 'stat134', view: 'exams' })
+            }
           />
         )}
 
-        {route.view === 'exams' && (
+        {route.section === 'stat134' && route.view === 'exams' && (
           <ExamRunner
-            progress={progress}
-            onUpdateProgress={updateProgress}
-            onOpenModule={openModule}
+            progress={stat134Progress}
+            onUpdateProgress={updateStat134}
+            onOpenModule={openStat134Module}
           />
         )}
 
-        {route.view === 'reference' && <ReferencePage />}
+        {route.section === 'stat134' && route.view === 'reference' && <ReferencePage />}
       </main>
     </div>
   );
