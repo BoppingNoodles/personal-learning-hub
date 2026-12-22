@@ -15,13 +15,13 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
       },
       {
         id: 'p1-sql-easy',
-        text: 'Solve all 6 Easy SQL problems (GROUP BY, LEFT JOIN, CASE WHEN, anti-joins)',
+        text: 'Solve all 18 Easy SQL problems (GROUP BY, LEFT JOIN, CASE WHEN, anti-joins, dates)',
         role: 'Shared',
         link: { label: 'Open SQL Studio', route: { section: 'sql' } },
       },
       {
         id: 'p1-py-core',
-        text: 'Solve 3+ Pure Python problems (hashmaps, sorting, counting)',
+        text: 'Solve 8+ Pure Python problems (18 available: hashmaps, sliding window, sorting)',
         role: 'Shared',
         link: { label: 'Open Python Lab', route: { section: 'python' } },
       },
@@ -51,19 +51,19 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
       },
       {
         id: 'p2-sql-med',
-        text: 'Solve all 6 Medium SQL problems (CTEs, DENSE_RANK, LAG/LEAD, rolling windows, Day-1 retention)',
+        text: 'Solve all 20 Medium SQL problems (CTEs, DENSE_RANK, LAG/LEAD, cohorts, rolling windows)',
         role: 'Shared',
         link: { label: 'Open SQL Studio', route: { section: 'sql' } },
       },
       {
         id: 'p2-pandas',
-        text: 'Solve all 5 Pandas wrangling problems (groupby, forward-fill, dedup, repeat-customer flagging)',
+        text: 'Solve 10+ Pandas wrangling problems (18 available: groupby, rolling, cohorts, merges)',
         role: 'DA Core',
         link: { label: 'Open Python Lab', route: { section: 'python' } },
       },
       {
         id: 'p2-cases-1',
-        text: 'Complete 3 Case Studies (metric drop diagnosis, free delivery trade-off, SaaS churn/Simpson’s paradox)',
+        text: 'Complete 8+ Case Studies (metric drops, dashboards, onboarding funnels, trade-offs)',
         role: 'DA Core',
         link: { label: 'Open Case Studies', route: { section: 'cases' } },
       },
@@ -82,19 +82,19 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
     tasks: [
       {
         id: 'p3-sql-hard',
-        text: 'Solve all 4 Hard SQL problems (median, top-3 per group, attribution, overlapping intervals)',
+        text: 'Solve all 12 Hard SQL problems (streaks, percentiles, sessionization, A/B lift, sweep-line)',
         role: 'Shared',
         link: { label: 'Open SQL Studio', route: { section: 'sql' } },
       },
       {
         id: 'p3-py-stats',
-        text: 'Solve all 4 Stats / ML Python problems (precision/recall/F1, A/B z-stat, weighted variance, bootstrap CI)',
+        text: 'Solve all 14 Stats / ML Python problems (AUC, SRM, log loss, OLS, k-means, bootstrap CI)',
         role: 'DS Core',
         link: { label: 'Open Python Lab', route: { section: 'python' } },
       },
       {
         id: 'p3-cases-all',
-        text: 'Complete all 8 Case Studies (especially A/B testing design, network effects, fraud Bayes, and SRM)',
+        text: 'Complete all 20 Case Studies (A/B design, causal inference, multiple testing, holdouts)',
         role: 'DS Core',
         link: { label: 'Open Case Studies', route: { section: 'cases' } },
       },

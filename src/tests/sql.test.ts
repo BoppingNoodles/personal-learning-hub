@@ -9,14 +9,14 @@ import { execQueryOnSeed, getSqlEngine, gradeSqlProblem } from '../lib/sqlRunner
 import { countSolved, createInitialHubState } from '../lib/hubStore';
 
 describe('SQL Interview Studio (real sql.js WASM execution)', () => {
-  it('loads all 16 unique SQL problems and grades every reference solution as PASS on visible + hidden DBs', async () => {
+  it('loads all 50 unique SQL problems and grades every reference solution as PASS on visible + hidden DBs', async () => {
     const wasmPath = resolve(process.cwd(), 'public/sql-wasm.wasm');
     const wasmBuf = readFileSync(wasmPath);
     const SQL = await getSqlEngine(wasmBuf.buffer.slice(wasmBuf.byteOffset, wasmBuf.byteOffset + wasmBuf.byteLength));
 
-    expect(SQL_PROBLEMS.length).toBe(16);
+    expect(SQL_PROBLEMS.length).toBe(50);
     const ids = new Set(SQL_PROBLEMS.map((p) => p.id));
-    expect(ids.size).toBe(16);
+    expect(ids.size).toBe(50);
 
     for (const p of SQL_PROBLEMS) {
       const report = gradeSqlProblem(SQL, p, p.solutionSql);
@@ -41,14 +41,14 @@ describe('SQL Interview Studio (real sql.js WASM execution)', () => {
 
 describe('Python, Case Studies, Roadmap & Hub State integrity', () => {
   it('ships valid unique problem, case, and roadmap IDs', () => {
-    expect(PYTHON_PROBLEMS.length).toBe(14);
-    expect(new Set(PYTHON_PROBLEMS.map((p) => p.id)).size).toBe(14);
+    expect(PYTHON_PROBLEMS.length).toBe(50);
+    expect(new Set(PYTHON_PROBLEMS.map((p) => p.id)).size).toBe(50);
     for (const p of PYTHON_PROBLEMS) {
       expect(p.tests.length).toBeGreaterThanOrEqual(1);
     }
 
-    expect(CASE_STUDIES.length).toBe(8);
-    expect(new Set(CASE_STUDIES.map((c) => c.id)).size).toBe(8);
+    expect(CASE_STUDIES.length).toBe(20);
+    expect(new Set(CASE_STUDIES.map((c) => c.id)).size).toBe(20);
     for (const c of CASE_STUDIES) {
       expect(c.rubric.length).toBeGreaterThanOrEqual(3);
       expect(c.sampleAnswer.length).toBeGreaterThanOrEqual(2);
