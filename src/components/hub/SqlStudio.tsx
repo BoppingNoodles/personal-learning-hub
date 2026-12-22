@@ -16,6 +16,7 @@ import { MathText } from '../MathText';
 interface Props {
   hubState: HubState;
   initialProblemId?: string;
+  resetKey?: number;
   onUpdateHub: (next: HubState) => void;
 }
 
@@ -55,12 +56,14 @@ const ResultTable: React.FC<{ table: QueryResultTable; emptyMsg?: string }> = ({
   );
 };
 
-export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdateHub }) => {
+export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, resetKey, onUpdateHub }) => {
   const [sqlEngine, setSqlEngine] = useState<SqlJsStatic | null>(null);
   const [engineError, setEngineError] = useState<string | null>(null);
   const [diffFilter, setDiffFilter] = useState<'All' | DifficultyLevel>('All');
   const [roleFilter, setRoleFilter] = useState<'All' | RoleTag>('All');
-  const [selectedId, setSelectedId] = useState<string>(initialProblemId ?? SQL_PROBLEMS[0].id);
+  const [selectedId, setSelectedId] = useState<string | null>(
+    initialProblemId && SQL_PROBLEMS.some((p) => p.id === initialProblemId) ? initialProblemId : null
+  );
   const [showSchema, setShowSchema] = useState(true);
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
@@ -84,8 +87,14 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
   useEffect(() => {
     if (initialProblemId && SQL_PROBLEMS.some((p) => p.id === initialProblemId)) {
       setSelectedId(initialProblemId);
+    } else {
+      setSelectedId(null);
     }
-  }, [initialProblemId]);
+    setShowHint(false);
+    setShowSolution(false);
+    setRunResult(null);
+    setGradeReport(null);
+  }, [initialProblemId, resetKey]);
 
   const filtered = useMemo(
     () =>
@@ -97,12 +106,12 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
     [diffFilter, roleFilter]
   );
 
-  const problem = SQL_PROBLEMS.find((p) => p.id === selectedId) ?? SQL_PROBLEMS[0];
-  const code = hubState.sqlDrafts[problem.id] ?? problem.starterSql;
+  const problem = selectedId ? SQL_PROBLEMS.find((p) => p.id === selectedId) ?? null : null;
+  const code = problem ? (hubState.sqlDrafts[problem.id] ?? problem.starterSql) : '';
   const solvedCount = SQL_PROBLEMS.filter((p) => hubState.sqlSolved[p.id]).length;
 
   const previews = useMemo(() => {
-    if (!sqlEngine) return {};
+    if (!sqlEngine || !problem) return {};
     const map: Record<string, QueryResultTable> = {};
     for (const t of problem.tables) {
       map[t.name] = previewTableRows(sqlEngine, problem.schemaSql, problem.seedSql, t.name, 8);
@@ -110,15 +119,17 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
     return map;
   }, [sqlEngine, problem]);
 
-  const selectProblem = (id: string) => {
+  const selectProblem = (id: string | null) => {
     setSelectedId(id);
     setShowHint(false);
     setShowSolution(false);
     setRunResult(null);
     setGradeReport(null);
+    window.scrollTo({ top: 0 });
   };
 
   const updateCode = (val: string) => {
+    if (!problem) return;
     onUpdateHub({
       ...hubState,
       sqlDrafts: { ...hubState.sqlDrafts, [problem.id]: val },
@@ -126,13 +137,13 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
   };
 
   const handleRun = () => {
-    if (!sqlEngine) return;
+    if (!sqlEngine || !problem) return;
     setGradeReport(null);
     setRunResult(execQueryOnSeed(sqlEngine, problem.schemaSql, problem.seedSql, code));
   };
 
   const handleSubmit = () => {
-    if (!sqlEngine) return;
+    if (!sqlEngine || !problem) return;
     setRunResult(null);
     const report = gradeSqlProblem(sqlEngine, problem, code);
     setGradeReport(report);
@@ -161,13 +172,105 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
     }
   };
 
+  if (!problem) {
+    return (
+      <div className="stage-inner">
+        <div className="page-header">
+          <h1 className="page-title">SQL</h1>
+          <span className="muted" style={{ fontSize: 13 }}>
+            {solvedCount === 0 ? 'Not started' : `${solvedCount}/${SQL_PROBLEMS.length} solved`}
+          </span>
+        </div>
+
+        {engineError && (
+          <div className="feedback-panel err" style={{ marginTop: 0, marginBottom: 14 }}>
+            {engineError}
+          </div>
+        )}
+
+        <div className="bank-filters" aria-label="Filters">
+          <select
+            className="studio-filter-select"
+            value={diffFilter}
+            onChange={(e) => setDiffFilter(e.target.value as 'All' | DifficultyLevel)}
+            aria-label="Difficulty"
+          >
+            <option value="All">All levels</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+          <select
+            className="studio-filter-select"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value as 'All' | RoleTag)}
+            aria-label="Role"
+          >
+            <option value="All">All roles</option>
+            <option value="Shared">Shared</option>
+            <option value="DA Core">DA Core</option>
+            <option value="DS Core">DS Core</option>
+          </select>
+        </div>
+
+        <div className="bank-list" role="list" aria-label="SQL problems">
+          {filtered.map((p) => {
+            const solved = !!hubState.sqlSolved[p.id];
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className="bank-row"
+                onClick={() => selectProblem(p.id)}
+              >
+                <span className="bank-row-title">{p.title}</span>
+                <span className="bank-row-meta">{p.difficulty}</span>
+                <span className="bank-row-meta">{p.role}</span>
+                <span className="bank-row-status">
+                  {solved ? <span className="solved-mark">Done</span> : null}
+                </span>
+              </button>
+            );
+          })}
+          {filtered.length === 0 && (
+            <div className="muted" style={{ padding: '14px 8px', fontSize: 13 }}>
+              No matches.
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const navList = filtered.some((p) => p.id === problem.id) ? filtered : SQL_PROBLEMS;
+  const currentIdx = navList.findIndex((p) => p.id === problem.id);
+  const prevProblem = currentIdx > 0 ? navList[currentIdx - 1] : null;
+  const nextProblem = currentIdx >= 0 && currentIdx < navList.length - 1 ? navList[currentIdx + 1] : null;
+
   return (
-    <div className="stage-inner">
-      <div className="page-header">
-        <h1 className="page-title">SQL</h1>
-        <span className="muted" style={{ fontSize: 13 }}>
-          {solvedCount === 0 ? 'Not started' : `${solvedCount}/${SQL_PROBLEMS.length} solved`}
-        </span>
+    <div className="stage-inner problem-stage">
+      <div className="problem-topbar">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => selectProblem(null)}>
+          ← Back to SQL
+        </button>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={!prevProblem}
+            onClick={() => prevProblem && selectProblem(prevProblem.id)}
+          >
+            Prev
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={!nextProblem}
+            onClick={() => nextProblem && selectProblem(nextProblem.id)}
+          >
+            Next
+          </button>
+        </div>
       </div>
 
       {engineError && (
@@ -176,64 +279,7 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
         </div>
       )}
 
-      <div className="studio-layout">
-        <aside className="studio-list-panel" aria-label="SQL problems">
-          <div className="studio-filters">
-            <div style={{ display: 'flex', gap: 6 }}>
-              <select
-                className="studio-filter-select"
-                value={diffFilter}
-                onChange={(e) => setDiffFilter(e.target.value as 'All' | DifficultyLevel)}
-                aria-label="Difficulty"
-              >
-                <option value="All">All levels</option>
-                <option value="Easy">Easy</option>
-                <option value="Medium">Medium</option>
-                <option value="Hard">Hard</option>
-              </select>
-              <select
-                className="studio-filter-select"
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value as 'All' | RoleTag)}
-                aria-label="Role"
-              >
-                <option value="All">All roles</option>
-                <option value="Shared">Shared</option>
-                <option value="DA Core">DA Core</option>
-                <option value="DS Core">DS Core</option>
-              </select>
-            </div>
-          </div>
-          <div className="studio-list">
-            {filtered.map((p) => {
-              const solved = !!hubState.sqlSolved[p.id];
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={`studio-list-item ${p.id === problem.id ? 'active' : ''}`}
-                  onClick={() => selectProblem(p.id)}
-                >
-                  <div className="studio-item-title">
-                    <span>{p.title}</span>
-                    {solved && <span className="solved-mark">Done</span>}
-                  </div>
-                  <div className="studio-item-meta">
-                    <span>{p.difficulty}</span>
-                    <span>{p.role}</span>
-                  </div>
-                </button>
-              );
-            })}
-            {filtered.length === 0 && (
-              <div className="muted" style={{ padding: 12, fontSize: 12.5 }}>
-                No matches.
-              </div>
-            )}
-          </div>
-        </aside>
-
-        <section className="quiz-sheet">
+      <section className="quiz-sheet">
           <div className="quiz-meta-row">
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
               <span className="label">{problem.difficulty}</span>
@@ -364,7 +410,6 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdat
             </div>
           )}
         </section>
-      </div>
     </div>
   );
 };

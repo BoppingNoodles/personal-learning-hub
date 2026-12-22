@@ -7,14 +7,17 @@ import { MathText } from '../MathText';
 interface Props {
   hubState: HubState;
   initialProblemId?: string;
+  resetKey?: number;
   onUpdateHub: (next: HubState) => void;
 }
 
-export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUpdateHub }) => {
+export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, resetKey, onUpdateHub }) => {
   const [catFilter, setCatFilter] = useState<'All' | PythonCategory>('All');
   const [roleFilter, setRoleFilter] = useState<'All' | RoleTag>('All');
   const [diffFilter, setDiffFilter] = useState<'All' | DifficultyLevel>('All');
-  const [selectedId, setSelectedId] = useState<string>(initialProblemId ?? PYTHON_PROBLEMS[0].id);
+  const [selectedId, setSelectedId] = useState<string | null>(
+    initialProblemId && PYTHON_PROBLEMS.some((p) => p.id === initialProblemId) ? initialProblemId : null
+  );
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [running, setRunning] = useState(false);
@@ -25,8 +28,14 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
   useEffect(() => {
     if (initialProblemId && PYTHON_PROBLEMS.some((p) => p.id === initialProblemId)) {
       setSelectedId(initialProblemId);
+    } else {
+      setSelectedId(null);
     }
-  }, [initialProblemId]);
+    setShowHint(false);
+    setShowSolution(false);
+    setStdoutOnly(null);
+    setReport(null);
+  }, [initialProblemId, resetKey]);
 
   const filtered = useMemo(
     () =>
@@ -39,19 +48,21 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
     [catFilter, roleFilter, diffFilter]
   );
 
-  const problem = PYTHON_PROBLEMS.find((p) => p.id === selectedId) ?? PYTHON_PROBLEMS[0];
-  const code = hubState.pythonDrafts[problem.id] ?? problem.starterCode;
+  const problem = selectedId ? PYTHON_PROBLEMS.find((p) => p.id === selectedId) ?? null : null;
+  const code = problem ? (hubState.pythonDrafts[problem.id] ?? problem.starterCode) : '';
   const solvedCount = PYTHON_PROBLEMS.filter((p) => hubState.pythonSolved[p.id]).length;
 
-  const selectProblem = (id: string) => {
+  const selectProblem = (id: string | null) => {
     setSelectedId(id);
     setShowHint(false);
     setShowSolution(false);
     setStdoutOnly(null);
     setReport(null);
+    window.scrollTo({ top: 0 });
   };
 
   const updateCode = (val: string) => {
+    if (!problem) return;
     onUpdateHub({
       ...hubState,
       pythonDrafts: { ...hubState.pythonDrafts, [problem.id]: val },
@@ -59,6 +70,7 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
   };
 
   const handleRun = async () => {
+    if (!problem) return;
     setRunning(true);
     setReport(null);
     setStdoutOnly(null);
@@ -74,6 +86,7 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
   };
 
   const handleSubmit = async () => {
+    if (!problem) return;
     setRunning(true);
     setStdoutOnly(null);
     setReport(null);
@@ -107,80 +120,113 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
     }
   };
 
+  if (!problem) {
+    return (
+      <div className="stage-inner">
+        <div className="page-header">
+          <h1 className="page-title">Python</h1>
+          <span className="muted" style={{ fontSize: 13 }}>
+            {solvedCount === 0 ? 'Not started' : `${solvedCount}/${PYTHON_PROBLEMS.length} solved`}
+          </span>
+        </div>
+
+        <div className="bank-filters" aria-label="Filters">
+          <select
+            className="studio-filter-select"
+            value={catFilter}
+            onChange={(e) => setCatFilter(e.target.value as 'All' | PythonCategory)}
+            aria-label="Category"
+          >
+            <option value="All">All categories</option>
+            <option value="Python">Python</option>
+            <option value="Pandas">Pandas</option>
+            <option value="Stats / ML">Stats / ML</option>
+          </select>
+          <select
+            className="studio-filter-select"
+            value={diffFilter}
+            onChange={(e) => setDiffFilter(e.target.value as 'All' | DifficultyLevel)}
+            aria-label="Level"
+          >
+            <option value="All">All levels</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+          <select
+            className="studio-filter-select"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value as 'All' | RoleTag)}
+            aria-label="Role"
+          >
+            <option value="All">All roles</option>
+            <option value="Shared">Shared</option>
+            <option value="DA Core">DA Core</option>
+            <option value="DS Core">DS Core</option>
+          </select>
+        </div>
+
+        <div className="bank-list" role="list" aria-label="Python problems">
+          {filtered.map((p) => {
+            const solved = !!hubState.pythonSolved[p.id];
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className="bank-row"
+                onClick={() => selectProblem(p.id)}
+              >
+                <span className="bank-row-title">{p.title}</span>
+                <span className="bank-row-meta">{p.difficulty}</span>
+                <span className="bank-row-meta">{p.category}</span>
+                <span className="bank-row-status">
+                  {solved ? <span className="solved-mark">Done</span> : null}
+                </span>
+              </button>
+            );
+          })}
+          {filtered.length === 0 && (
+            <div className="muted" style={{ padding: '14px 8px', fontSize: 13 }}>
+              No matches.
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const navList = filtered.some((p) => p.id === problem.id) ? filtered : PYTHON_PROBLEMS;
+  const currentIdx = navList.findIndex((p) => p.id === problem.id);
+  const prevProblem = currentIdx > 0 ? navList[currentIdx - 1] : null;
+  const nextProblem = currentIdx >= 0 && currentIdx < navList.length - 1 ? navList[currentIdx + 1] : null;
+
   return (
-    <div className="stage-inner">
-      <div className="page-header">
-        <h1 className="page-title">Python</h1>
-        <span className="muted" style={{ fontSize: 13 }}>
-          {solvedCount === 0 ? 'Not started' : `${solvedCount}/${PYTHON_PROBLEMS.length} solved`}
-        </span>
+    <div className="stage-inner problem-stage">
+      <div className="problem-topbar">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => selectProblem(null)}>
+          ← Back to Python
+        </button>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={!prevProblem}
+            onClick={() => prevProblem && selectProblem(prevProblem.id)}
+          >
+            Prev
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={!nextProblem}
+            onClick={() => nextProblem && selectProblem(nextProblem.id)}
+          >
+            Next
+          </button>
+        </div>
       </div>
 
-      <div className="studio-layout">
-        <aside className="studio-list-panel" aria-label="Python problems">
-          <div className="studio-filters">
-            <select
-              className="studio-filter-select"
-              value={catFilter}
-              onChange={(e) => setCatFilter(e.target.value as 'All' | PythonCategory)}
-              aria-label="Category"
-            >
-              <option value="All">All categories</option>
-              <option value="Python">Python</option>
-              <option value="Pandas">Pandas</option>
-              <option value="Stats / ML">Stats / ML</option>
-            </select>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <select
-                className="studio-filter-select"
-                value={diffFilter}
-                onChange={(e) => setDiffFilter(e.target.value as 'All' | DifficultyLevel)}
-                aria-label="Level"
-              >
-                <option value="All">All levels</option>
-                <option value="Easy">Easy</option>
-                <option value="Medium">Medium</option>
-                <option value="Hard">Hard</option>
-              </select>
-              <select
-                className="studio-filter-select"
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value as 'All' | RoleTag)}
-                aria-label="Role"
-              >
-                <option value="All">All roles</option>
-                <option value="Shared">Shared</option>
-                <option value="DA Core">DA Core</option>
-                <option value="DS Core">DS Core</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="studio-list">
-            {filtered.map((p) => {
-              const solved = !!hubState.pythonSolved[p.id];
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={`studio-list-item ${p.id === problem.id ? 'active' : ''}`}
-                  onClick={() => selectProblem(p.id)}
-                >
-                  <div className="studio-item-title">
-                    <span>{p.title}</span>
-                    {solved && <span className="solved-mark">Done</span>}
-                  </div>
-                  <div className="studio-item-meta">
-                    <span>{p.difficulty}</span>
-                    <span>{p.category}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </aside>
-
-        <section className="quiz-sheet">
+      <section className="quiz-sheet">
           <div className="quiz-meta-row">
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
               <span className="label">{problem.difficulty}</span>
@@ -293,7 +339,6 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, onUp
             </div>
           )}
         </section>
-      </div>
     </div>
   );
 };

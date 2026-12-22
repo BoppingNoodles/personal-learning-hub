@@ -40,8 +40,14 @@ export const App: React.FC = () => {
   const [hubState, setHubState] = useState<HubState>(() => loadHubState());
   const [theme, setTheme] = useState<'dark' | 'light'>(() => readInitialTheme());
   const [route, setRoute] = useState<HubRoute>({ section: 'hub' });
+  const [navTick, setNavTick] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => readInitialSidebarCollapsed());
+
+  const navigate = useCallback((r: HubRoute) => {
+    setRoute(r);
+    setNavTick((t) => t + 1);
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -131,7 +137,7 @@ export const App: React.FC = () => {
         onClose={() => setMobileMenuOpen(false)}
         collapsed={sidebarCollapsed}
         onToggleCollapse={toggleSidebarCollapse}
-        onNavigate={setRoute}
+        onNavigate={navigate}
         stat134Progress={stat134Progress}
         hubState={hubState}
         onUpdateStat134={updateStat134}
@@ -144,7 +150,7 @@ export const App: React.FC = () => {
             stat134Progress={stat134Progress}
             hubState={hubState}
             onUpdateHub={updateHub}
-            onNavigate={setRoute}
+            onNavigate={navigate}
           />
         )}
 
@@ -153,7 +159,7 @@ export const App: React.FC = () => {
             stat134Progress={stat134Progress}
             hubState={hubState}
             onUpdateHub={updateHub}
-            onNavigate={setRoute}
+            onNavigate={navigate}
           />
         )}
 
@@ -161,7 +167,7 @@ export const App: React.FC = () => {
           <RoadmapPage
             hubState={hubState}
             onUpdateHub={updateHub}
-            onNavigate={setRoute}
+            onNavigate={navigate}
           />
         )}
 
@@ -169,6 +175,7 @@ export const App: React.FC = () => {
           <SqlStudio
             hubState={hubState}
             initialProblemId={route.problemId}
+            resetKey={navTick}
             onUpdateHub={updateHub}
           />
         )}
@@ -177,6 +184,7 @@ export const App: React.FC = () => {
           <PythonStudio
             hubState={hubState}
             initialProblemId={route.problemId}
+            resetKey={navTick}
             onUpdateHub={updateHub}
           />
         )}
@@ -185,8 +193,9 @@ export const App: React.FC = () => {
           <CaseStudiesPage
             hubState={hubState}
             initialCaseId={route.caseId}
+            resetKey={navTick}
             onUpdateHub={updateHub}
-            onNavigate={setRoute}
+            onNavigate={navigate}
           />
         )}
 

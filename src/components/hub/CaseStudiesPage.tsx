@@ -7,6 +7,7 @@ import { MathText } from '../MathText';
 interface Props {
   hubState: HubState;
   initialCaseId?: string;
+  resetKey?: number;
   onUpdateHub: (next: HubState) => void;
   onNavigate: (r: HubRoute) => void;
 }
@@ -14,21 +15,26 @@ interface Props {
 export const CaseStudiesPage: React.FC<Props> = ({
   hubState,
   initialCaseId,
+  resetKey,
   onUpdateHub,
   onNavigate,
 }) => {
   const [roleFilter, setRoleFilter] = useState<'All' | RoleTag>('All');
-  const [selectedId, setSelectedId] = useState<string>(initialCaseId ?? CASE_STUDIES[0].id);
+  const [selectedId, setSelectedId] = useState<string | null>(
+    initialCaseId && CASE_STUDIES.some((c) => c.id === initialCaseId) ? initialCaseId : null
+  );
   const [showSample, setShowSample] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     if (initialCaseId && CASE_STUDIES.some((c) => c.id === initialCaseId)) {
       setSelectedId(initialCaseId);
-      setShowSample(false);
-      setConfirmReset(false);
+    } else {
+      setSelectedId(null);
     }
-  }, [initialCaseId]);
+    setShowSample(false);
+    setConfirmReset(false);
+  }, [initialCaseId, resetKey]);
 
   const filtered = useMemo(
     () =>
@@ -39,13 +45,21 @@ export const CaseStudiesPage: React.FC<Props> = ({
     [roleFilter]
   );
 
-  const study = CASE_STUDIES.find((c) => c.id === selectedId) ?? CASE_STUDIES[0];
-  const cp = getCaseProgress(hubState, study.id);
+  const study = selectedId ? CASE_STUDIES.find((c) => c.id === selectedId) ?? null : null;
+  const cp = study ? getCaseProgress(hubState, study.id) : { completed: false, notes: {}, checkedRubric: [] };
   const doneCount = CASE_STUDIES.filter((c) => hubState.cases[c.id]?.completed).length;
   const hasEntries =
     Object.values(cp.notes).some((v) => v.length > 0) || cp.checkedRubric.length > 0;
 
+  const selectStudy = (id: string | null) => {
+    setSelectedId(id);
+    setShowSample(false);
+    setConfirmReset(false);
+    window.scrollTo({ top: 0 });
+  };
+
   const updateNote = (secId: string, val: string) => {
+    if (!study) return;
     onUpdateHub({
       ...hubState,
       cases: {
@@ -59,6 +73,7 @@ export const CaseStudiesPage: React.FC<Props> = ({
   };
 
   const toggleRubric = (idx: number) => {
+    if (!study) return;
     const next = cp.checkedRubric.includes(idx)
       ? cp.checkedRubric.filter((x) => x !== idx)
       : [...cp.checkedRubric, idx];
@@ -72,6 +87,7 @@ export const CaseStudiesPage: React.FC<Props> = ({
   };
 
   const toggleComplete = () => {
+    if (!study) return;
     onUpdateHub({
       ...hubState,
       cases: {
@@ -82,6 +98,7 @@ export const CaseStudiesPage: React.FC<Props> = ({
   };
 
   const resetCase = () => {
+    if (!study) return;
     onUpdateHub({
       ...hubState,
       cases: {
@@ -93,60 +110,115 @@ export const CaseStudiesPage: React.FC<Props> = ({
     setShowSample(false);
   };
 
+  if (!study) {
+    return (
+      <div className="stage-inner">
+        <div className="page-header">
+          <h1 className="page-title">Case studies</h1>
+          <span className="muted" style={{ fontSize: 13 }}>
+            {doneCount === 0 ? 'Not started' : `${doneCount}/${CASE_STUDIES.length} complete`}
+          </span>
+        </div>
+
+        <div className="bank-filters" aria-label="Filters">
+          <select
+            className="studio-filter-select"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value as 'All' | RoleTag)}
+            aria-label="Role"
+          >
+            <option value="All">All roles</option>
+            <option value="Shared">Shared</option>
+            <option value="DA Core">DA Core</option>
+            <option value="DS Core">DS Core</option>
+          </select>
+        </div>
+
+        <div className="bank-list" role="list" aria-label="Case studies">
+          {filtered.map((c) => {
+            const done = !!hubState.cases[c.id]?.completed;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className="bank-row"
+                onClick={() => selectStudy(c.id)}
+              >
+                <span className="bank-row-title">{c.title}</span>
+                <span className="bank-row-meta">{c.difficulty}</span>
+                <span className="bank-row-meta">{c.role} · {c.estimatedMinutes}m</span>
+                <span className="bank-row-status">
+                  {done ? <span className="solved-mark">Done</span> : null}
+                </span>
+              </button>
+            );
+          })}
+          {filtered.length === 0 && (
+            <div className="muted" style={{ padding: '14px 8px', fontSize: 13 }}>
+              No matches.
+            </div>
+          )}
+        </div>
+
+        <section style={{ marginTop: 24 }}>
+          <div className="section-head" style={{ marginTop: 0 }}>
+            <h2 className="section-title">A/B testing reference</h2>
+          </div>
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Term</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {AB_CHEAT_SHEET.map((row) => (
+                  <tr key={row.term}>
+                    <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{row.term}</td>
+                    <td>{row.formula}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  const navList = filtered.some((c) => c.id === study.id) ? filtered : CASE_STUDIES;
+  const currentIdx = navList.findIndex((c) => c.id === study.id);
+  const prevStudy = currentIdx > 0 ? navList[currentIdx - 1] : null;
+  const nextStudy = currentIdx >= 0 && currentIdx < navList.length - 1 ? navList[currentIdx + 1] : null;
+
   return (
-    <div className="stage-inner">
-      <div className="page-header">
-        <h1 className="page-title">Case studies</h1>
-        <span className="muted" style={{ fontSize: 13 }}>
-          {doneCount === 0 ? 'Not started' : `${doneCount}/${CASE_STUDIES.length} complete`}
-        </span>
+    <div className="stage-inner problem-stage">
+      <div className="problem-topbar">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => selectStudy(null)}>
+          ← Back to Case studies
+        </button>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={!prevStudy}
+            onClick={() => prevStudy && selectStudy(prevStudy.id)}
+          >
+            Prev
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={!nextStudy}
+            onClick={() => nextStudy && selectStudy(nextStudy.id)}
+          >
+            Next
+          </button>
+        </div>
       </div>
 
-      <div className="studio-layout">
-        <aside className="studio-list-panel" aria-label="Case studies">
-          <div className="studio-filters">
-            <select
-              className="studio-filter-select"
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value as 'All' | RoleTag)}
-              aria-label="Role"
-            >
-              <option value="All">All roles</option>
-              <option value="Shared">Shared</option>
-              <option value="DA Core">DA Core</option>
-              <option value="DS Core">DS Core</option>
-            </select>
-          </div>
-          <div className="studio-list">
-            {filtered.map((c) => {
-              const done = !!hubState.cases[c.id]?.completed;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  className={`studio-list-item ${c.id === study.id ? 'active' : ''}`}
-                  onClick={() => {
-                    setSelectedId(c.id);
-                    setShowSample(false);
-                    setConfirmReset(false);
-                  }}
-                >
-                  <div className="studio-item-title">
-                    <span>{c.title}</span>
-                    {done && <span className="solved-mark">Done</span>}
-                  </div>
-                  <div className="studio-item-meta">
-                    <span>{c.difficulty}</span>
-                    <span>{c.role}</span>
-                    <span>{c.estimatedMinutes}m</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </aside>
-
-        <section className="quiz-sheet">
+      <section className="quiz-sheet">
           <div className="quiz-meta-row">
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
               <span className="label">{study.difficulty}</span>
@@ -277,31 +349,6 @@ export const CaseStudiesPage: React.FC<Props> = ({
               </div>
             )}
           </div>
-        </section>
-      </div>
-
-      <section style={{ marginTop: 24 }}>
-        <div className="section-head" style={{ marginTop: 0 }}>
-          <h2 className="section-title">A/B testing reference</h2>
-        </div>
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Term</th>
-                <th>Note</th>
-              </tr>
-            </thead>
-            <tbody>
-              {AB_CHEAT_SHEET.map((row) => (
-                <tr key={row.term}>
-                  <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{row.term}</td>
-                  <td>{row.formula}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </section>
     </div>
   );

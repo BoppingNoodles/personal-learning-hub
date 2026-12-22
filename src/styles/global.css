@@ -1431,6 +1431,78 @@ a:hover {
   font-weight: 500;
 }
 
+/* Full-screen problem bank & focused problem view */
+.bank-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+.bank-filters .studio-filter-select {
+  flex: 0 0 auto;
+  min-width: 130px;
+}
+
+.bank-list {
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.bank-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 120px 56px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 8px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+.bank-row:hover {
+  background: var(--panel);
+}
+
+.bank-row-title {
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bank-row-meta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.bank-row-status {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.problem-stage {
+  max-width: 1120px;
+}
+
+.problem-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
 .code-editor {
   width: 100%;
   min-height: 200px;
@@ -1544,6 +1616,31 @@ a:hover {
   .row-item-4col {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+
+  .bank-filters .studio-filter-select {
+    flex: 1 1 110px;
+    min-width: 0;
+  }
+
+  .bank-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+    padding: 10px 6px;
+  }
+
+  .bank-row-title {
+    white-space: normal;
+  }
+
+  .bank-row-meta {
+    grid-column: 1;
+    font-size: 12px;
+  }
+
+  .bank-row-status {
+    grid-column: 2;
+    grid-row: 1;
   }
 
   .row-next {
