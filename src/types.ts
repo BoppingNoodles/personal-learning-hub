@@ -119,6 +119,8 @@ export type LectureBlock =
   | { type: 'ul'; items: string[] }
   | { type: 'ol'; items: string[] }
   | { type: 'callout'; variant: 'trap' | 'example' | 'theorem'; title: string; body: string[]; math?: string }
+  | { type: 'check'; question: string; hint?: string; answer: string }
+  | { type: 'details'; title: string; body: string[]; math?: string }
   | { type: 'table'; headers: string[]; rows: string[][] };
 
 export interface ModuleLecture {

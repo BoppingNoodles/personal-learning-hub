@@ -1,5 +1,5 @@
-import React from 'react';
-import { AlertTriangle, BookOpen, CheckCircle2, ExternalLink, FlaskConical, Target } from 'lucide-react';
+import React, { useState } from 'react';
+import { AlertTriangle, BookOpen, CheckCircle2, ExternalLink, FlaskConical, HelpCircle, Lightbulb, Target } from 'lucide-react';
 import type { LectureBlock, ModuleMeta, ProgressState } from '../types';
 import { LECTURES } from '../data/lectures';
 import { getModuleMastery } from '../lib/mastery';
@@ -16,23 +16,63 @@ interface Props {
   onGoNextModule?: () => void;
 }
 
-const renderBlock = (block: LectureBlock, idx: number) => {
+const PauseAndCheck: React.FC<{ question: string; hint?: string; answer: string }> = ({
+  question,
+  hint,
+  answer,
+}) => {
+  const [showHint, setShowHint] = useState(false);
+  const [showAnswer, setShowAnswer] = useState(false);
+  return (
+    <div className="check-card">
+      <div className="check-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <HelpCircle size={14} /> Quick check — try this in your head first
+      </div>
+      <p className="check-question">
+        <MathText text={question} />
+      </p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-sm" onClick={() => setShowAnswer((v) => !v)}>
+          {showAnswer ? 'Hide answer' : 'Show answer'}
+        </button>
+        {hint && !showAnswer && (
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowHint((v) => !v)}>
+            <Lightbulb size={14} /> {showHint ? 'Hide hint' : 'Need a hint?'}
+          </button>
+        )}
+      </div>
+      {hint && showHint && !showAnswer && (
+        <div className="check-hint">
+          <MathText text={hint} />
+        </div>
+      )}
+      {showAnswer && (
+        <div className="check-reveal">
+          <MathText text={answer} />
+        </div>
+      )}
+    </div>
+  );
+};
+
+const renderBlock = (block: LectureBlock, idx: number, moduleKey: string) => {
+  const key = `${moduleKey}-${idx}`;
   switch (block.type) {
     case 'h2':
-      return <h2 key={idx}>{block.text}</h2>;
+      return <h2 key={key}>{block.text}</h2>;
     case 'h3':
-      return <h3 key={idx}>{block.text}</h3>;
+      return <h3 key={key}>{block.text}</h3>;
     case 'p':
       return (
-        <p key={idx}>
+        <p key={key}>
           <MathText text={block.text} />
         </p>
       );
     case 'math':
-      return <MathBlock key={idx} tex={block.tex} />;
+      return <MathBlock key={key} tex={block.tex} />;
     case 'ul':
       return (
-        <ul key={idx}>
+        <ul key={key}>
           {block.items.map((it, i) => (
             <li key={i}>
               <MathText text={it} />
@@ -42,7 +82,7 @@ const renderBlock = (block: LectureBlock, idx: number) => {
       );
     case 'ol':
       return (
-        <ol key={idx}>
+        <ol key={key}>
           {block.items.map((it, i) => (
             <li key={i}>
               <MathText text={it} />
@@ -52,7 +92,7 @@ const renderBlock = (block: LectureBlock, idx: number) => {
       );
     case 'table':
       return (
-        <div key={idx} className="data-table-wrap">
+        <div key={key} className="data-table-wrap">
           <table className="data-table">
             <thead>
               <tr>
@@ -77,7 +117,7 @@ const renderBlock = (block: LectureBlock, idx: number) => {
       );
     case 'callout':
       return (
-        <div key={idx} className={`callout callout-${block.variant}`}>
+        <div key={key} className={`callout callout-${block.variant}`}>
           <div className="callout-title">
             {block.variant === 'trap' && <AlertTriangle size={15} />}
             <span>{block.title}</span>
@@ -89,6 +129,20 @@ const renderBlock = (block: LectureBlock, idx: number) => {
           ))}
           {block.math && <MathBlock tex={block.math} />}
         </div>
+      );
+    case 'check':
+      return <PauseAndCheck key={key} question={block.question} hint={block.hint} answer={block.answer} />;
+    case 'details':
+      return (
+        <details key={key} className="details-box">
+          <summary>{block.title}</summary>
+          {block.body.map((line, i) => (
+            <p key={i} style={{ margin: i === block.body.length - 1 && !block.math ? 0 : '0 0 8px' }}>
+              <MathText text={line} />
+            </p>
+          ))}
+          {block.math && <MathBlock tex={block.math} />}
+        </details>
       );
   }
 };
@@ -187,7 +241,7 @@ export const ModuleView: React.FC<Props> = ({
           </div>
 
           <article className="lecture-body">
-            {lecture.blocks.map((block, idx) => renderBlock(block, idx))}
+            {lecture.blocks.map((block, idx) => renderBlock(block, idx, module.id))}
           </article>
 
           <div

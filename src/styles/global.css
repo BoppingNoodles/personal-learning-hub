@@ -437,6 +437,104 @@ input[type='checkbox'] {
   border-left: 4px solid var(--ink);
 }
 
+/* Inline Pause & Check card inside lectures */
+.check-card {
+  margin: 1.4em 0;
+  padding: 15px 18px;
+  background: var(--surface);
+  border: 1px dashed var(--accent-border);
+  border-radius: var(--r-md);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  line-height: 1.56;
+}
+
+.check-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.check-question {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+
+.check-reveal {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: var(--r-sm);
+  background: var(--surface-tint);
+  border-left: 3px solid var(--ok);
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.check-hint {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+/* Collapsible optional "Go deeper" proof */
+.details-box {
+  margin: 1.25em 0;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-radius: var(--r-md);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.58;
+}
+
+.details-box summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-soft);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.details-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.details-box summary::before {
+  content: '+';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--surface-tint);
+  border: 1px solid var(--grid-strong);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.details-box[open] summary::before {
+  content: '−';
+}
+
+.details-box[open] summary {
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
 /* Tabs */
 .tab-bar {
   display: flex;
