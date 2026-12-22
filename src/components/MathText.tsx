@@ -134,9 +134,9 @@ export const MathText: React.FC<{ text: string; className?: string }> = React.me
               style={{
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.88em',
-                background: 'var(--surface-tint)',
-                padding: '1px 5px',
-                borderRadius: '3px',
+                background: 'var(--panel-alt)',
+                padding: '1px 4px',
+                borderRadius: '2px',
               }}
             >
               {seg.content}
