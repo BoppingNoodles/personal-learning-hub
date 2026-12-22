@@ -20,10 +20,13 @@ export const CaseStudiesPage: React.FC<Props> = ({
   const [roleFilter, setRoleFilter] = useState<'All' | RoleTag>('All');
   const [selectedId, setSelectedId] = useState<string>(initialCaseId ?? CASE_STUDIES[0].id);
   const [showSample, setShowSample] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     if (initialCaseId && CASE_STUDIES.some((c) => c.id === initialCaseId)) {
       setSelectedId(initialCaseId);
+      setShowSample(false);
+      setConfirmReset(false);
     }
   }, [initialCaseId]);
 
@@ -39,6 +42,8 @@ export const CaseStudiesPage: React.FC<Props> = ({
   const study = CASE_STUDIES.find((c) => c.id === selectedId) ?? CASE_STUDIES[0];
   const cp = getCaseProgress(hubState, study.id);
   const doneCount = CASE_STUDIES.filter((c) => hubState.cases[c.id]?.completed).length;
+  const hasEntries =
+    Object.values(cp.notes).some((v) => v.length > 0) || cp.checkedRubric.length > 0;
 
   const updateNote = (secId: string, val: string) => {
     onUpdateHub({
@@ -76,6 +81,18 @@ export const CaseStudiesPage: React.FC<Props> = ({
     });
   };
 
+  const resetCase = () => {
+    onUpdateHub({
+      ...hubState,
+      cases: {
+        ...hubState.cases,
+        [study.id]: { ...cp, notes: {}, checkedRubric: [] },
+      },
+    });
+    setConfirmReset(false);
+    setShowSample(false);
+  };
+
   return (
     <div className="stage-inner">
       <div className="page-header">
@@ -111,6 +128,7 @@ export const CaseStudiesPage: React.FC<Props> = ({
                   onClick={() => {
                     setSelectedId(c.id);
                     setShowSample(false);
+                    setConfirmReset(false);
                   }}
                 >
                   <div className="studio-item-title">
@@ -215,9 +233,35 @@ export const CaseStudiesPage: React.FC<Props> = ({
           </div>
 
           <div style={{ marginTop: 12 }}>
-            <button type="button" className="btn btn-sm" onClick={() => setShowSample((s) => !s)}>
-              {showSample ? 'Hide sample answer' : 'Sample answer'}
-            </button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              <button type="button" className="btn btn-sm" onClick={() => setShowSample((s) => !s)}>
+                {showSample ? 'Hide sample answer' : 'Sample answer'}
+              </button>
+              {!confirmReset ? (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  disabled={!hasEntries}
+                  onClick={() => setConfirmReset(true)}
+                >
+                  Reset
+                </button>
+              ) : (
+                <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: 12.5 }}>
+                  <span className="muted">Clear notes and rubric checks?</span>
+                  <button type="button" className="btn btn-sm" onClick={resetCase}>
+                    Confirm reset
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => setConfirmReset(false)}
+                  >
+                    Cancel
+                  </button>
+                </span>
+              )}
+            </div>
             {showSample && (
               <div className="callout" style={{ marginTop: 10 }}>
                 {study.sampleAnswer.map((sec) => (
