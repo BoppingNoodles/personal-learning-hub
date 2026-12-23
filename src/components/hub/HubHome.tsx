@@ -8,7 +8,7 @@ import { SQL_PROBLEMS } from '../../data/sql';
 import { PYTHON_PROBLEMS } from '../../data/python/problems';
 import { CASE_STUDIES } from '../../data/cases/cases';
 import { ROADMAP_PHASES } from '../../data/roadmap';
-import { getNextUnsolvedInCurriculum } from '../../data/curriculum';
+import { getNextUnsolvedInCurriculum, getOrderedIdsForKind } from '../../data/curriculum';
 import { ProgressCell } from '../ProgressCell';
 
 interface Props {
@@ -34,14 +34,27 @@ export const HubHome: React.FC<Props> = ({ stat134Progress, hubState, onUpdateHu
   const roadDone = countSolved(hubState.roadmapDone, allTasks.map((t) => t.id));
   const nextTask = allTasks.find((t) => !hubState.roadmapDone[t.id]);
 
+  const sqlById = new Map(SQL_PROBLEMS.map((p) => [p.id, p]));
+  const pyById = new Map(PYTHON_PROBLEMS.map((p) => [p.id, p]));
+  const caseById = new Map(CASE_STUDIES.map((c) => [c.id, c]));
+
   const sqlDone = countSolved(hubState.sqlSolved, SQL_PROBLEMS.map((p) => p.id));
-  const nextSql = SQL_PROBLEMS.find((p) => !hubState.sqlSolved[p.id]);
+  const nextSqlId = getOrderedIdsForKind('sql')
+    .flatMap((g) => g.ids)
+    .find((id) => !hubState.sqlSolved[id]);
+  const nextSql = nextSqlId ? sqlById.get(nextSqlId) : undefined;
 
   const pyDone = countSolved(hubState.pythonSolved, PYTHON_PROBLEMS.map((p) => p.id));
-  const nextPy = PYTHON_PROBLEMS.find((p) => !hubState.pythonSolved[p.id]);
+  const nextPyId = getOrderedIdsForKind('python')
+    .flatMap((g) => g.ids)
+    .find((id) => !hubState.pythonSolved[id]);
+  const nextPy = nextPyId ? pyById.get(nextPyId) : undefined;
 
   const casesDone = CASE_STUDIES.filter((c) => hubState.cases[c.id]?.completed).length;
-  const nextCase = CASE_STUDIES.find((c) => !hubState.cases[c.id]?.completed);
+  const nextCaseId = getOrderedIdsForKind('case')
+    .flatMap((g) => g.ids)
+    .find((id) => !hubState.cases[id]?.completed);
+  const nextCase = nextCaseId ? caseById.get(nextCaseId) : undefined;
   const nextPathItem = getNextUnsolvedInCurriculum(hubState);
 
   const submitCourse = (e: React.FormEvent) => {
