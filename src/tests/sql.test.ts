@@ -5,6 +5,7 @@ import { SQL_PROBLEMS } from '../data/sql';
 import { PYTHON_PROBLEMS } from '../data/python/problems';
 import { CASE_STUDIES } from '../data/cases/cases';
 import { ROADMAP_PHASES } from '../data/roadmap';
+import { ALL_CONCEPTS } from '../data/curriculum';
 import { execQueryOnSeed, getSqlEngine, gradeSqlProblem } from '../lib/sqlRunner';
 import { countSolved, createInitialHubState } from '../lib/hubStore';
 
@@ -58,6 +59,25 @@ describe('Python, Case Studies, Roadmap & Hub State integrity', () => {
 
     const allTaskIds = ROADMAP_PHASES.flatMap((ph) => ph.tasks.map((t) => t.id));
     expect(new Set(allTaskIds).size).toBe(allTaskIds.length);
+  });
+
+  it('maps every SQL, Python, and Case problem to exactly one curriculum concept', () => {
+    const allRefs = ALL_CONCEPTS.flatMap((c) => c.items);
+    const keys = allRefs.map((r) => `${r.kind}:${r.id}`);
+    expect(new Set(keys).size).toBe(keys.length);
+
+    const expectedSql = new Set(SQL_PROBLEMS.map((p) => `sql:${p.id}`));
+    const expectedPy = new Set(PYTHON_PROBLEMS.map((p) => `python:${p.id}`));
+    const expectedCase = new Set(CASE_STUDIES.map((c) => `case:${c.id}`));
+
+    const gotSql = new Set(keys.filter((k) => k.startsWith('sql:')));
+    const gotPy = new Set(keys.filter((k) => k.startsWith('python:')));
+    const gotCase = new Set(keys.filter((k) => k.startsWith('case:')));
+
+    expect(gotSql).toEqual(expectedSql);
+    expect(gotPy).toEqual(expectedPy);
+    expect(gotCase).toEqual(expectedCase);
+    expect(allRefs.length).toBe(120);
   });
 
   it('tracks solved counts accurately in HubState', () => {
