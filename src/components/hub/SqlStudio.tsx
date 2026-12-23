@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type { SqlJsStatic } from 'sql.js';
 import type { DifficultyLevel, HubState, RoleTag } from '../../types/hub';
 import { SQL_PROBLEMS } from '../../data/sql';
+import { getOrderedIdsForKind } from '../../data/curriculum';
 import {
   execQueryOnSeed,
   getSqlEngine,
@@ -172,6 +173,22 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, resetKe
     }
   };
 
+  const groupedConcepts = useMemo(() => {
+    const allowedIds = new Set(filtered.map((p) => p.id));
+    const byId = new Map(SQL_PROBLEMS.map((p) => [p.id, p]));
+    return getOrderedIdsForKind('sql')
+      .map(({ concept, ids }) => ({
+        concept,
+        problems: ids.filter((id) => allowedIds.has(id)).map((id) => byId.get(id)!),
+      }))
+      .filter((g) => g.problems.length > 0);
+  }, [filtered]);
+
+  const orderedFiltered = useMemo(
+    () => groupedConcepts.flatMap((g) => g.problems),
+    [groupedConcepts]
+  );
+
   if (!problem) {
     return (
       <div className="stage-inner">
@@ -213,26 +230,44 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, resetKe
           </select>
         </div>
 
-        <div className="bank-list" role="list" aria-label="SQL problems">
-          {filtered.map((p) => {
-            const solved = !!hubState.sqlSolved[p.id];
+        <div className="concept-groups" aria-label="SQL problems">
+          {groupedConcepts.map(({ concept, problems }) => {
+            const gDone = problems.filter((p) => hubState.sqlSolved[p.id]).length;
             return (
-              <button
-                key={p.id}
-                type="button"
-                className="bank-row"
-                onClick={() => selectProblem(p.id)}
-              >
-                <span className="bank-row-title">{p.title}</span>
-                <span className="bank-row-meta">{p.difficulty}</span>
-                <span className="bank-row-meta">{p.role}</span>
-                <span className="bank-row-status">
-                  {solved ? <span className="solved-mark">Done</span> : null}
-                </span>
-              </button>
+              <section key={concept.id} className="concept-group">
+                <div className="concept-group-head">
+                  <div>
+                    <h2 className="concept-group-title">{concept.title.replace(/^SQL:\s*/, '')}</h2>
+                    <p className="concept-group-sub">{concept.whatToLearn}</p>
+                  </div>
+                  <span className="muted" style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>
+                    {gDone}/{problems.length}
+                  </span>
+                </div>
+                <div className="bank-list" role="list">
+                  {problems.map((p) => {
+                    const solved = !!hubState.sqlSolved[p.id];
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className="bank-row"
+                        onClick={() => selectProblem(p.id)}
+                      >
+                        <span className="bank-row-title">{p.title}</span>
+                        <span className="bank-row-meta">{p.difficulty}</span>
+                        <span className="bank-row-meta">{p.role}</span>
+                        <span className="bank-row-status">
+                          {solved ? <span className="solved-mark">Done</span> : null}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
             );
           })}
-          {filtered.length === 0 && (
+          {groupedConcepts.length === 0 && (
             <div className="muted" style={{ padding: '14px 8px', fontSize: 13 }}>
               No matches.
             </div>
@@ -242,7 +277,7 @@ export const SqlStudio: React.FC<Props> = ({ hubState, initialProblemId, resetKe
     );
   }
 
-  const navList = filtered.some((p) => p.id === problem.id) ? filtered : SQL_PROBLEMS;
+  const navList = orderedFiltered.some((p) => p.id === problem.id) ? orderedFiltered : SQL_PROBLEMS;
   const currentIdx = navList.findIndex((p) => p.id === problem.id);
   const prevProblem = currentIdx > 0 ? navList[currentIdx - 1] : null;
   const nextProblem = currentIdx >= 0 && currentIdx < navList.length - 1 ? navList[currentIdx + 1] : null;

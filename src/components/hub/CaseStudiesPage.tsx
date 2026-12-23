@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { HubRoute, HubState, RoleTag } from '../../types/hub';
 import { AB_CHEAT_SHEET, CASE_STUDIES } from '../../data/cases/cases';
+import { getOrderedIdsForKind } from '../../data/curriculum';
 import { getCaseProgress } from '../../lib/hubStore';
 import { MathText } from '../MathText';
 
@@ -110,6 +111,22 @@ export const CaseStudiesPage: React.FC<Props> = ({
     setShowSample(false);
   };
 
+  const groupedConcepts = useMemo(() => {
+    const allowedIds = new Set(filtered.map((c) => c.id));
+    const byId = new Map(CASE_STUDIES.map((c) => [c.id, c]));
+    return getOrderedIdsForKind('case')
+      .map(({ concept, ids }) => ({
+        concept,
+        studies: ids.filter((id) => allowedIds.has(id)).map((id) => byId.get(id)!),
+      }))
+      .filter((g) => g.studies.length > 0);
+  }, [filtered]);
+
+  const orderedFiltered = useMemo(
+    () => groupedConcepts.flatMap((g) => g.studies),
+    [groupedConcepts]
+  );
+
   if (!study) {
     return (
       <div className="stage-inner">
@@ -134,26 +151,44 @@ export const CaseStudiesPage: React.FC<Props> = ({
           </select>
         </div>
 
-        <div className="bank-list" role="list" aria-label="Case studies">
-          {filtered.map((c) => {
-            const done = !!hubState.cases[c.id]?.completed;
+        <div className="concept-groups" aria-label="Case studies">
+          {groupedConcepts.map(({ concept, studies }) => {
+            const gDone = studies.filter((c) => hubState.cases[c.id]?.completed).length;
             return (
-              <button
-                key={c.id}
-                type="button"
-                className="bank-row"
-                onClick={() => selectStudy(c.id)}
-              >
-                <span className="bank-row-title">{c.title}</span>
-                <span className="bank-row-meta">{c.difficulty}</span>
-                <span className="bank-row-meta">{c.role} · {c.estimatedMinutes}m</span>
-                <span className="bank-row-status">
-                  {done ? <span className="solved-mark">Done</span> : null}
-                </span>
-              </button>
+              <section key={concept.id} className="concept-group">
+                <div className="concept-group-head">
+                  <div>
+                    <h2 className="concept-group-title">{concept.title.replace(/^Case Studies:\s*/, '')}</h2>
+                    <p className="concept-group-sub">{concept.whatToLearn}</p>
+                  </div>
+                  <span className="muted" style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>
+                    {gDone}/{studies.length}
+                  </span>
+                </div>
+                <div className="bank-list" role="list">
+                  {studies.map((c) => {
+                    const done = !!hubState.cases[c.id]?.completed;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className="bank-row"
+                        onClick={() => selectStudy(c.id)}
+                      >
+                        <span className="bank-row-title">{c.title}</span>
+                        <span className="bank-row-meta">{c.difficulty}</span>
+                        <span className="bank-row-meta">{c.role} · {c.estimatedMinutes}m</span>
+                        <span className="bank-row-status">
+                          {done ? <span className="solved-mark">Done</span> : null}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
             );
           })}
-          {filtered.length === 0 && (
+          {groupedConcepts.length === 0 && (
             <div className="muted" style={{ padding: '14px 8px', fontSize: 13 }}>
               No matches.
             </div>
@@ -187,7 +222,7 @@ export const CaseStudiesPage: React.FC<Props> = ({
     );
   }
 
-  const navList = filtered.some((c) => c.id === study.id) ? filtered : CASE_STUDIES;
+  const navList = orderedFiltered.some((c) => c.id === study.id) ? orderedFiltered : CASE_STUDIES;
   const currentIdx = navList.findIndex((c) => c.id === study.id);
   const prevStudy = currentIdx > 0 ? navList[currentIdx - 1] : null;
   const nextStudy = currentIdx >= 0 && currentIdx < navList.length - 1 ? navList[currentIdx + 1] : null;

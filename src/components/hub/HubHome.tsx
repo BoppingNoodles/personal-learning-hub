@@ -8,6 +8,7 @@ import { SQL_PROBLEMS } from '../../data/sql';
 import { PYTHON_PROBLEMS } from '../../data/python/problems';
 import { CASE_STUDIES } from '../../data/cases/cases';
 import { ROADMAP_PHASES } from '../../data/roadmap';
+import { getNextUnsolvedInCurriculum } from '../../data/curriculum';
 import { ProgressCell } from '../ProgressCell';
 
 interface Props {
@@ -41,6 +42,7 @@ export const HubHome: React.FC<Props> = ({ stat134Progress, hubState, onUpdateHu
 
   const casesDone = CASE_STUDIES.filter((c) => hubState.cases[c.id]?.completed).length;
   const nextCase = CASE_STUDIES.find((c) => !hubState.cases[c.id]?.completed);
+  const nextPathItem = getNextUnsolvedInCurriculum(hubState);
 
   const submitCourse = (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,38 +126,28 @@ export const HubHome: React.FC<Props> = ({ stat134Progress, hubState, onUpdateHu
 
           <div className="row-item row-item-2col">
             <div>
-              <div className="row-meta" style={{ marginTop: 0 }}>Unsolved problem</div>
+              <div className="row-meta" style={{ marginTop: 0 }}>
+                {nextPathItem ? `Next in path · ${nextPathItem.concept.title}` : 'Next in path'}
+              </div>
               <div>
-                {nextSql ? (
+                {nextPathItem ? (
                   <button
                     type="button"
                     className="row-name-btn"
-                    onClick={() => onNavigate({ section: 'sql', problemId: nextSql.id })}
+                    onClick={() => onNavigate(nextPathItem.item.route)}
                   >
-                    SQL: {nextSql.title}
-                  </button>
-                ) : nextPy ? (
-                  <button
-                    type="button"
-                    className="row-name-btn"
-                    onClick={() => onNavigate({ section: 'python', problemId: nextPy.id })}
-                  >
-                    Python: {nextPy.title}
+                    {nextPathItem.item.typeLabel}: {nextPathItem.item.title}
                   </button>
                 ) : (
                   <span className="muted">All problems solved</span>
                 )}
               </div>
             </div>
-            {(nextSql || nextPy) && (
+            {nextPathItem && (
               <button
                 type="button"
                 className="btn btn-sm"
-                onClick={() =>
-                  nextSql
-                    ? onNavigate({ section: 'sql', problemId: nextSql.id })
-                    : onNavigate({ section: 'python', problemId: nextPy!.id })
-                }
+                onClick={() => onNavigate(nextPathItem.item.route)}
               >
                 Solve
               </button>

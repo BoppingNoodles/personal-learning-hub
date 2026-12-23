@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { DifficultyLevel, HubState, PythonCategory, RoleTag } from '../../types/hub';
 import { PYTHON_PROBLEMS } from '../../data/python/problems';
+import { getOrderedIdsForKind } from '../../data/curriculum';
 import { gradePythonProblem, runPythonCode, type PythonRunReport } from '../../lib/pythonRunner';
 import { MathText } from '../MathText';
 
@@ -120,6 +121,22 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, rese
     }
   };
 
+  const groupedConcepts = useMemo(() => {
+    const allowedIds = new Set(filtered.map((p) => p.id));
+    const byId = new Map(PYTHON_PROBLEMS.map((p) => [p.id, p]));
+    return getOrderedIdsForKind('python')
+      .map(({ concept, ids }) => ({
+        concept,
+        problems: ids.filter((id) => allowedIds.has(id)).map((id) => byId.get(id)!),
+      }))
+      .filter((g) => g.problems.length > 0);
+  }, [filtered]);
+
+  const orderedFiltered = useMemo(
+    () => groupedConcepts.flatMap((g) => g.problems),
+    [groupedConcepts]
+  );
+
   if (!problem) {
     return (
       <div className="stage-inner">
@@ -166,26 +183,44 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, rese
           </select>
         </div>
 
-        <div className="bank-list" role="list" aria-label="Python problems">
-          {filtered.map((p) => {
-            const solved = !!hubState.pythonSolved[p.id];
+        <div className="concept-groups" aria-label="Python problems">
+          {groupedConcepts.map(({ concept, problems }) => {
+            const gDone = problems.filter((p) => hubState.pythonSolved[p.id]).length;
             return (
-              <button
-                key={p.id}
-                type="button"
-                className="bank-row"
-                onClick={() => selectProblem(p.id)}
-              >
-                <span className="bank-row-title">{p.title}</span>
-                <span className="bank-row-meta">{p.difficulty}</span>
-                <span className="bank-row-meta">{p.category}</span>
-                <span className="bank-row-status">
-                  {solved ? <span className="solved-mark">Done</span> : null}
-                </span>
-              </button>
+              <section key={concept.id} className="concept-group">
+                <div className="concept-group-head">
+                  <div>
+                    <h2 className="concept-group-title">{concept.title}</h2>
+                    <p className="concept-group-sub">{concept.whatToLearn}</p>
+                  </div>
+                  <span className="muted" style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>
+                    {gDone}/{problems.length}
+                  </span>
+                </div>
+                <div className="bank-list" role="list">
+                  {problems.map((p) => {
+                    const solved = !!hubState.pythonSolved[p.id];
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className="bank-row"
+                        onClick={() => selectProblem(p.id)}
+                      >
+                        <span className="bank-row-title">{p.title}</span>
+                        <span className="bank-row-meta">{p.difficulty}</span>
+                        <span className="bank-row-meta">{p.category}</span>
+                        <span className="bank-row-status">
+                          {solved ? <span className="solved-mark">Done</span> : null}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
             );
           })}
-          {filtered.length === 0 && (
+          {groupedConcepts.length === 0 && (
             <div className="muted" style={{ padding: '14px 8px', fontSize: 13 }}>
               No matches.
             </div>
@@ -195,7 +230,7 @@ export const PythonStudio: React.FC<Props> = ({ hubState, initialProblemId, rese
     );
   }
 
-  const navList = filtered.some((p) => p.id === problem.id) ? filtered : PYTHON_PROBLEMS;
+  const navList = orderedFiltered.some((p) => p.id === problem.id) ? orderedFiltered : PYTHON_PROBLEMS;
   const currentIdx = navList.findIndex((p) => p.id === problem.id);
   const prevProblem = currentIdx > 0 ? navList[currentIdx - 1] : null;
   const nextProblem = currentIdx >= 0 && currentIdx < navList.length - 1 ? navList[currentIdx + 1] : null;
