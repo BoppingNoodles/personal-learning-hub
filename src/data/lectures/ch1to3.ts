@@ -126,15 +126,44 @@ export const LECTURES_CH1_TO_3: Record<string, ModuleLecture> = {
         hint: 'Glue Maya and Liam together into one double-wide "block"! How many objects are you lining up now?',
         answer: 'Glue Maya+Liam into 1 block, leaving 4 objects total (the block + 3 others). That gives $4! = 24$ lineups, times $2$ because it could be Maya-Liam or Liam-Maya = $48$ favorable lineups. Total lineups = $5! = 120$. Probability = $48/120 = 2/5 = 0.40$.',
       },
+      { type: 'h2', text: '4. Classic midterm problem: keys in a bowl (matching)' },
+      {
+        type: 'p',
+        text: 'Suppose $n$ people toss their keys into a bowl and each draws one uniformly at random without replacement. What is the probability that **at least one** person gets their own keys? Let $A_i$ be the event that person $i$ gets their own keys. We want $P(A_1 \\cup A_2 \\cup \\dots \\cup A_n)$.',
+      },
+      {
+        type: 'p',
+        text: 'For **more than two events**, inclusion-exclusion follows the same alternating pattern: **add singles, subtract pairs, add triples, subtract groups of 4, ...** all the way to $n$. By symmetry, every single event has the same probability, every pair has the same probability, every triple has the same probability, and so on:',
+      },
+      {
+        type: 'ul',
+        items: [
+          '**Singles ($k = 1$):** There are $\\binom{n}{1} = n$ people. Person $i$ gets their own keys with probability $\\frac{(n-1)!}{n!} = \\frac{1}{n}$. Sum: $n \\cdot \\frac{1}{n} = \\mathbf{1}$.',
+          '**Pairs ($k = 2$):** There are $\\binom{n}{2}$ pairs. Fix 2 people to get their own keys, then permute the other $n - 2$ keys: probability $= \\frac{(n-2)!}{n!} = \\frac{1}{n(n-1)}$. Sum: $\\binom{n}{2} \\cdot \\frac{1}{n(n-1)} = \\mathbf{\\frac{1}{2!}}$.',
+          '**Any group of $k$ people:** There are $\\binom{n}{k}$ ways to pick which $k$ people match, and probability $\\frac{(n-k)!}{n!}$ that *at least* those $k$ all get their own keys. Multiply them and $n!$ cancels completely: $\\frac{n!}{k!(n-k)!} \\cdot \\frac{(n-k)!}{n!} = \\mathbf{\\frac{1}{k!}}$.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Plug those sums into inclusion-exclusion (note that every term simplifies cleanly and does not even depend on $n$ except where it stops):',
+      },
+      { type: 'math', tex: 'P(\\text{at least one match}) = 1 - \\frac{1}{2!} + \\frac{1}{3!} - \\cdots + \\frac{(-1)^{n-1}}{n!} \\approx 1 - \\frac{1}{e}' },
+      {
+        type: 'p',
+        text: 'Check it visually in the **Interactive Lab** tab — even at $n = 5$ or $n = 6$, the answer is already within $0.001$ of $1 - 1/e \\approx 0.6321$.',
+      },
+      {
+        type: 'check',
+        question: 'Use the formula for $n = 3$ people, then double-check by listing all $3! = 6$ permutations of `123` (where `123` means everyone matches).',
+        hint: 'Stop the alternating sum at $k = 3$. Which permutations have at least one digit in its home spot?',
+        answer: 'Formula: $1 - \\frac{1}{2!} + \\frac{1}{3!} = 1 - \\frac{1}{2} + \\frac{1}{6} = \\frac{4}{6} = \\frac{2}{3}$. By hand: out of `123, 132, 213, 231, 312, 321`, **4** have at least one match (`123, 132, 213, 321`) and only **2** (`231, 312`) have zero matches — giving $4/6 = 2/3$!',
+      },
       {
         type: 'details',
-        title: 'Go deeper (optional): the hat-matching formula & probability axioms',
+        title: 'Go deeper (optional): the 3 probability axioms',
         body: [
           '**The 3 official rules (Kolmogorov axioms):** (1) $P(A) \\ge 0$ and $P(\\emptyset) = 0$; (2) $P(S) = 1$; (3) If events do NOT overlap (disjoint), you can add their probabilities directly: $P(A_1 \\cup A_2 \\cup \\dots) = \\sum P(A_i)$.',
-          '**Hat-matching problem (de Montmort):** $n$ people drop keys in a bowl and draw blindly. Using 3-event, 4-event, ... inclusion-exclusion (add singles, subtract pairs, add triples, alternate signs), the probability at least one person gets their own keys simplifies magically because $n$ cancels out:',
-          'Check it visually in the **Interactive Lab** tab — even at $n = 5$, it is already basically stuck at $1 - 1/e \\approx 0.6321$!',
         ],
-        math: 'P(\\text{at least one match}) = 1 - \\frac{1}{2!} + \\frac{1}{3!} - \\cdots + \\frac{(-1)^{n-1}}{n!} \\approx 1 - \\frac{1}{e}',
       },
     ],
   },
