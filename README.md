@@ -1,5 +1,7 @@
 # Personal Learning Hub — UC Berkeley & DA/DS Prep
 
+**Live site:** https://boppingnoodles.github.io/personal-learning-hub/
+
 A unified personal study and internship prep hub combining **UC Berkeley Stat 134** (aligned to Harvard Stat 110 / Blitzstein & Hwang) with a **Summer 2028 Data Analyst / Data Science Internship Prep** workspace.
 
 ## What’s inside
